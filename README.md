@@ -4,6 +4,8 @@ A local health dashboard for Windows laptops. It shows what is slowing your PC d
 
 It runs on your own machine, has no npm dependencies, and only makes changes when you click. Anything destructive asks first.
 
+**[⬇ Download the Windows installer](https://github.com/abdulwaheed18/laptop-doctor/releases/latest/download/LaptopDoctor-Setup.exe)** · [All releases](https://github.com/abdulwaheed18/laptop-doctor/releases) · [Other ways to install](#install)
+
 ## Why use it
 
 | Instead of… | Laptop Doctor… |
@@ -27,7 +29,21 @@ It runs on your own machine, has no npm dependencies, and only makes changes whe
 
 You need Windows 10 or 11. It was built and tested on Windows 11. App updates also need [winget](https://learn.microsoft.com/windows/package-manager/winget/), which is included with current Windows versions.
 
-### Option 1: by hand
+### Option 1: installer (easiest)
+
+For 64-bit Intel and AMD PCs. You don't need Node.js or administrator rights.
+
+1. Download [**LaptopDoctor-Setup.exe**](https://github.com/abdulwaheed18/laptop-doctor/releases/latest/download/LaptopDoctor-Setup.exe) (about 37 MB).
+2. Open it. The installer isn't code-signed, so Windows SmartScreen may say it "protected your PC". To check the file first, compare its SHA-256 with the one on the [release page](https://github.com/abdulwaheed18/laptop-doctor/releases/latest):
+
+   ```powershell
+   Get-FileHash "$HOME\Downloads\LaptopDoctor-Setup.exe"
+   ```
+
+   If it matches and you trust this project, choose **More info → Run anyway**. Otherwise use option 2, which runs from readable source code.
+3. Choose **Install**, then **Open**. Laptop Doctor opens in your browser, and its icon sits next to the clock.
+
+### Option 2: from source
 
 1. **Install Node.js.** Get the LTS version from [nodejs.org](https://nodejs.org), or run this in PowerShell:
 
@@ -47,7 +63,7 @@ You need Windows 10 or 11. It was built and tested on Windows 11. App updates al
 
 There is no `npm install` step. Some fixes need administrator rights: use **Restart as admin** in the sidebar when you need them.
 
-### Option 2: with an AI coding agent (Claude Code, Codex and similar)
+### Option 3: with an AI coding agent (Claude Code, Codex and similar)
 
 These agents can run commands on your PC, so they can do the setup for you. Open one in the folder where you keep projects and paste:
 
@@ -63,7 +79,7 @@ Do not clean, uninstall, end or update anything. I will do that in the dashboard
 
 Approve commands one at a time and read each one before you accept it.
 
-### Option 3: with a chat assistant (Claude, ChatGPT and similar)
+### Option 4: with a chat assistant (Claude, ChatGPT and similar)
 
 A normal chat can't run commands on your PC, but it can guide you. Paste:
 
@@ -86,21 +102,23 @@ Keep the project free of npm dependencies, keep the confirmation dialogs and pat
 and test on another port with LD_PORT=7778. Do not run any cleanup action while testing.
 ```
 
-### Build an installer
+### Build the installer yourself
 
-This makes a normal Windows installer with a tray icon and no black window. PCs you install it on don't need Node.js.
+You need Node.js on the PC you build on, because its `node.exe` goes into the installer. The licence text in `installer/node-LICENSE.txt` is for Node.js 26.13.0; replace it if you bundle another version.
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File installer\build.ps1
 ```
 
-The result is `dist\LaptopDoctor-Setup.exe`. It installs for your Windows account only, and you remove it from **Settings → Apps → Installed apps**. It isn't code-signed, so Windows SmartScreen may warn when you open a downloaded copy.
+The result is `dist\LaptopDoctor-Setup.exe`.
 
 ### Update, move or remove
 
-- **Update:** run `git pull` in the folder, or download the ZIP again, then restart Laptop Doctor.
+- **Update (installer):** download the newest installer and run it over the old version.
+- **Remove (installer):** use **Settings → Apps → Installed apps**.
+- **Update (source):** run `git pull` in the folder, or download the ZIP again, then restart Laptop Doctor.
 - **Another port:** set the `LD_PORT` environment variable.
-- **Remove:** turn off background checks on the Alerts page, close the black window and delete the folder. Delete `%LOCALAPPDATA%\LaptopDoctor` too if you don't need the activity list. Changes you made with the tool, such as disabled startup apps, stay as they are.
+- **Remove (source):** turn off background checks on the Alerts page, close the black window and delete the folder. Delete `%LOCALAPPDATA%\LaptopDoctor` too if you don't need the activity list. Changes you made with the tool, such as disabled startup apps, stay as they are.
 
 ### If it doesn't start
 
