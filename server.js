@@ -10,6 +10,7 @@ const path = require('path');
 const os = require('os');
 const crypto = require('crypto');
 const { execFile, spawn } = require('child_process');
+const store = require('./lib/store'), mover = require('./lib/move'), photos = require('./lib/photos'), report = require('./lib/report'), alerts = require('./lib/alerts');
 
 const PORT = Number(process.env.LD_PORT) || 7777;
 const HOST = '127.0.0.1';
@@ -27,7 +28,7 @@ const PS_DIR = path.join(__dirname, 'ps');
 const INDEX = path.join(__dirname, 'public', 'index.html');
 // Serve the page that matches this running server, and notice when the files on disk are updated.
 const INDEX_HTML = fs.readFileSync(INDEX, 'utf8');
-const codeStamp = () => { let m = 0; for (const f of [__filename, INDEX, ...fs.readdirSync(path.join(__dirname, 'ps')).map(n => path.join(__dirname, 'ps', n))]) { try { m = Math.max(m, fs.statSync(f).mtimeMs); } catch {} } return m; };
+const codeStamp = () => { let m = 0; for (const f of [__filename, INDEX, ...['ps', 'lib'].flatMap(d => fs.readdirSync(path.join(__dirname, d)).map(n => path.join(__dirname, d, n)))]) { try { m = Math.max(m, fs.statSync(f).mtimeMs); } catch {} } return m; };
 const STARTED_STAMP = codeStamp();
 
 const arr = v => (v == null ? [] : Array.isArray(v) ? v : [v]);
@@ -48,6 +49,14 @@ function runPS(name, args = {}, timeout = 180000) {
         try { resolve(JSON.parse(last)); } catch { reject(new Error('Unexpected PowerShell output: ' + last.slice(0, 300))); }
       });
   });
+}
+
+// Long path lists are sent in batches, because Windows limits the size of an environment variable.
+async function runPaths(op, paths) {
+  const total = { ok: true, errors: [], done: 0 }; let batch = [], len = 0;
+  const flush = async () => { if (!batch.length) return; const r = await runPS('action', { op, paths: batch }, 900000); total.done += r.done || 0; if (r.ok === false) { total.ok = false; total.errors.push(...arr(r.errors)); } batch = []; len = 0; };
+  for (const p of paths) { if (len + p.length > 9000) await flush(); batch.push(p); len += p.length + 4; }
+  await flush(); return total;
 }
 
 function isRunning(image) {
@@ -149,8 +158,16 @@ async function getOverview(force) {
   const o = await runPS('overview');
   for (const k of ['disks', 'volumes', 'pagefile', 'memModules']) o[k] = arr(o[k]);
   o.uptimeSec = os.uptime();
+  if (o.battery && cache.hw && cache.hw.battery) { o.battery.design = o.battery.design || cache.hw.battery.design; o.battery.full = o.battery.full || cache.hw.battery.full; }
   cache.overview = o; cache.ovAt = Date.now();
   return o;
+}
+
+async function getHardware(force) {
+  if (!force && cache.hw && Date.now() - cache.hwAt < 60000) return cache.hw;
+  const h = await runPS('hardware'); for (const k of ['ssd', 'gpu', 'zones']) h[k] = arr(h[k]);
+  if (h.battery) h.battery.history = arr(h.battery.history);
+  cache.hw = h; cache.hwAt = Date.now(); return h;
 }
 
 // ---------------------------------------------------------------- Processes
@@ -845,6 +862,84 @@ const OPENERS = {
   chromePerf: () => { const c = chromeExe(); if (!c) throw new Error('Chrome not found'); return [c, 'chrome://settings/performance']; },
 };
 let server;
+// ---------------------------------------------------------------- Move folders, alerts, activity log
+const TASK = process.env.LD_TASK || 'Laptop Doctor check';
+const TRAY = ARGS.includes('--tray');
+const notify = (title, body) => runPS('action', { op: 'toast', title, body });
+async function moveCandidates() {
+  const c = [[path.join(HOME, '.android'), 'Android emulators'], [path.join(HOME, '.gradle'), 'Gradle downloads and caches'], [path.join(HOME, '.m2'), 'Maven packages'], [path.join(LA, 'Android', 'Sdk'), 'Android SDK'],
+    [path.join(HOME, '.ollama'), 'Ollama AI models'], [path.join(HOME, '.lmstudio'), 'LM Studio AI models'], [path.join(HOME, '.cache'), 'Tool caches'], [path.join(LA, 'npm-cache'), 'npm cache'], [path.join(LA, 'pip'), 'Python package cache'],
+    [path.join(HOME, '.nuget'), 'NuGet packages'], [path.join(HOME, '.cargo'), 'Rust packages'], [path.join(HOME, 'AndroidStudioProjects'), 'Android Studio projects'], [path.join(HOME, 'VirtualBox VMs'), 'Virtual machines']];
+  const out = [];
+  for (const [p, note] of c) if (fs.existsSync(p) && !mover.isLink(p)) { const size = await sizeOf(p); if (size > 300 * 2 ** 20) out.push({ path: p, note, size }); }
+  return { items: out.sort((a, b) => b.size - a.size), volumes: (await getOverview()).volumes };
+}
+async function startMove(b) {
+  let from; try { from = guardUserPath(String(b.path || '').trim().replace(/^"|"$/g, '')); } catch { throw new Error('This is a drive, a Windows or program folder, or a main personal folder, so it can’t be moved here. You can move Documents, Pictures and similar folders from their Properties → Location tab.'); }
+  const low = lower(from) + '\\';
+  const no = [LA + '\\Packages', LA + '\\Microsoft', RA + '\\Microsoft', process.env.ProgramData || 'C:\\ProgramData', __dirname, store.DATA, process.env.OneDrive, process.env.OneDriveConsumer, process.env.OneDriveCommercial].filter(Boolean).map(p => lower(path.resolve(p)) + '\\');
+  if (no.some(p => low.startsWith(p) || p.startsWith(low)) || /\\(\$recycle\.bin|system volume information|onedrive[^\\]*)\\/.test(low)) throw new Error('This folder belongs to Windows, OneDrive or Laptop Doctor and can’t be moved safely.');
+  const vols = (await getOverview(true)).volumes, to = vols.find(v => v.letter === String(b.to || '').toUpperCase());
+  if (!to || lower(from[0]) === lower(to.letter)) throw new Error('Choose a different internal drive as the destination.');
+  for (const v of [to, vols.find(x => lower(x.letter) === lower(from[0]))]) if (!v || v.fs !== 'NTFS') throw new Error('Both drives must be internal and use NTFS.');
+  await getProcesses(); if (inUseByProcess(from)) throw new Error('A program is running from this folder. Close it first.');
+  return mover.start(from, to.letter, r => { cache.ovAt = 0; store.log.add({ op: 'move', title: `Moved ${path.basename(r.from)} to ${r.to[0]}:`, detail: `${r.from} → ${r.to} (${fmtB(r.size)})`, page: 'move' }); });
+}
+async function getAlerts() {
+  const t = await runPS('action', { op: 'scheduleGet', task: TASK });
+  return { settings: alerts.settings(), last: alerts.last(), on: !!t.on, next: t.next || null, otherCopy: !!t.on && !lower(t.command).includes(lower(__filename)) };
+}
+async function runCheck(notifyFn, samples) { cache.hwAt = 0; const hw = await getHardware().catch(() => null); return alerts.run(await getOverview(true), hw, notifyFn, samples); }
+const scheduleOn = hours => runPS('action', { op: 'scheduleOn', task: TASK, node: process.execPath, script: __filename, hours });
+
+// What a finished action means in plain words, and how to reverse it.
+function describeAction(b, r, x) {
+  const n = (k, w) => `${k} ${w}${k === 1 ? '' : 's'}`, names = l => l.slice(0, 20).join('\n') + (l.length > 20 ? `\n…and ${l.length - 20} more` : '');
+  switch (b.op) {
+    case 'kill': return { title: `Ended ${n(r.done, 'process').replace('processs', 'processes')}`, detail: [...new Set(x.procs)].join(', ') };
+    case 'startup': return { title: `${b.enable ? 'Turned on' : 'Turned off'} ${b.name} at startup`, undo: { type: 'startup', name: b.name, aroot: b.aroot, asub: b.asub, enable: !b.enable } };
+    case 'service': return { title: `Set service ${x.service || b.name} to Manual`, undo: x.mode === 'Auto' ? { type: 'service', name: b.name } : null };
+    case 'clean': return { title: `Cleaned ${x.target}`, detail: `Freed ${fmtB(r.freed)}` };
+    case 'emptyRecycle': return { title: 'Emptied the Recycle Bin', detail: `Freed ${fmtB(r.freed)}` };
+    case 'itemDelete': return b.mode === 'open' ? null : { title: b.mode === 'snapshots' ? 'Cleared emulator snapshots' : 'Deleted an old tool version', detail: `${b.path}\nFreed ${fmtB(r.freed)}` };
+    case 'recycle': { const gone = arr(b.paths).map(p => path.resolve(p)).filter(p => !fs.existsSync(p)); return gone.length ? { title: `Sent ${n(gone.length, 'item')} to the Recycle Bin`, detail: names(gone), undo: { type: 'restore', paths: gone } } : null; }
+    case 'leftoverRemove': return { title: x.cacheKind ? 'Deleted an app cache' : 'Recycled an app leftover', detail: `${b.path}\n${fmtB(r.freed)}`, undo: x.cacheKind ? null : { type: 'restore', paths: [b.path] } };
+    case 'uninstall': return { title: `Opened the uninstaller for ${x.app}` };
+    case 'wingetUpgrade': return { title: b.all ? 'Opened the updater for all apps' : `Opened the updater for ${b.id}` };
+    case 'wslUnregister': return { title: `Deleted the Linux system ${b.name}` };
+    case 'hibernateOff': return { title: 'Turned off hibernation', undo: { type: 'hibernate' } };
+    case 'defenderAdd': return { title: 'Added Defender exclusions', detail: names(arr(b.paths)), undo: { type: 'defender', paths: arr(b.paths) } };
+    case 'restorePoint': return { title: 'Created a restore point' };
+    case 'alertsOn': return { title: `Turned on background checks (every ${alerts.settings().hours} h)`, page: 'alerts' };
+    case 'alertsOff': return { title: 'Turned off background checks', page: 'alerts' };
+    case 'moveFinalize': return { title: 'Deleted the spare copy of a moved folder', detail: `${r.rec.from}\nFreed ${fmtB(r.freed)}` };
+    default: return null;
+  }
+}
+async function loggedAction(b) {
+  const x = {};
+  if (b.op === 'kill') x.procs = (cache.procList || []).filter(p => arr(b.ids).map(Number).includes(p.id)).map(p => p.name);
+  if (b.op === 'service') { const s = (cache.startup ? cache.startup.services : []).find(i => i.name === b.name); if (s) { x.mode = s.mode; x.service = s.display; } }
+  if (b.op === 'clean') x.target = (targets().find(t => t.id === b.id) || {}).name;
+  if (b.op === 'leftoverRemove') x.cacheKind = ((cache.leftovers || []).find(i => i.path === b.path) || {}).kind === 'cache';
+  if (b.op === 'uninstall') x.app = ((cache.apps ? cache.apps.apps : []).find(i => i.id === b.id) || {}).name;
+  const r = await doAction(b);
+  if (r.ok !== false || r.done > 0) { try { const e = describeAction(b, r, x); if (e) store.log.add(Object.assign({ op: b.op }, e)); } catch (e) { console.error('Activity log:', e.message); } }
+  if (b.op === 'recycle' || b.op === 'undo') photos.prune();
+  return r;
+}
+async function undo(id) {
+  const e = store.log.all().find(i => i.id === id), u = e && e.undo;
+  if (!u) throw new Error('This can’t be undone'); if (e.undone) throw new Error('Already undone');
+  const op = { startup: () => ({ op: 'startup', name: u.name, aroot: u.aroot, asub: u.asub, enable: u.enable }), service: () => ({ op: 'serviceAuto', name: u.name }), restore: () => ({ op: 'restore', paths: u.paths }),
+    hibernate: () => ({ op: 'hibernateOn' }), defender: () => ({ op: 'defenderRemove', paths: u.paths }) }[u.type];
+  if (!op) throw new Error('This can’t be undone');
+  const r = u.type === 'restore' ? await runPaths('restore', u.paths) : await runPS('action', op(), 600000);
+  if (u.type === 'restore') { const left = u.paths.filter(p => !fs.existsSync(p)); if (r.done) store.log.patch(id, left.length ? { undo: { type: 'restore', paths: left } } : { undone: Date.now() }); }
+  else if (r.ok) store.log.patch(id, { undone: Date.now() });
+  cache.startup = null; cache.ovAt = 0;
+  return r;
+}
 async function doAction(b) {
   const done = r => { if (r && r.ok === false) return r; return Object.assign({ ok: true }, r || {}); };
   switch (b.op) {
@@ -911,7 +1006,7 @@ async function doAction(b) {
     case 'recycle': {
       const paths = arr(b.paths).map(guardUserPath);
       if (!paths.length) throw new Error('Nothing selected');
-      return done(await runPS('action', { op: 'recycle', paths }, 600000));
+      return done(await runPaths('recycle', paths));
     }
     case 'uninstall': {
       const a = cache.apps && cache.apps.apps.find(x => x.id === b.id);
@@ -947,6 +1042,21 @@ async function doAction(b) {
       cache.winget = null;
       return { ok: true };
     }
+    case 'undo': return done(await undo(b.id));
+    case 'logClear': store.log.clear(); return { ok: true };
+    case 'moveBack': mover.back(b.id, r => { cache.ovAt = 0; store.log.add({ op: 'moveBack', title: `Moved ${path.basename(r.from)} back`, detail: r.from, page: 'move' }); }); return { ok: true };
+    case 'moveFinalize': { const r = await mover.finalize(b.id); cache.ovAt = 0; return r; }
+    case 'moveCancel': mover.cancel(); return { ok: true };
+    case 'photoCancel': photos.cancel(); return { ok: true };
+    case 'alertsOn': alerts.save(b); return done(await scheduleOn(alerts.settings().hours));
+    case 'alertsOff': return done(await runPS('action', { op: 'scheduleOff', task: TASK }));
+    case 'alertsTest': return done(await notify('Laptop Doctor', 'Notifications work. You will see one like this when something needs attention.'));
+    case 'report': {
+      const recs = arr(b.recs).slice(0, 40).map(r => ({ sev: String(r.sev), title: String(r.title).slice(0, 300), detail: String(r.detail).slice(0, 1500) }));
+      const file = await report.make({ o: await getOverview(), hw: await getHardware().catch(() => null), score: Math.round(+b.score) || 0, recs, fmt: fmtB, updates: cache.winget ? { items: cache.winget.length } : null });
+      if (b.open !== false) startDetached([file]); return { ok: true, file };
+    }
+    case 'quit': setTimeout(() => { server.close(); process.exit(0); }, 300); return { ok: true };
     case 'restorePoint': return done(await runPS('action', { op: 'restorePoint' }, 600000));
     case 'openUrl': {
       if (!cache.allowedUrls.has(b.url)) throw new Error('That link is not one Laptop Doctor generated');
@@ -977,7 +1087,7 @@ async function doAction(b) {
       revealInExplorer(b.path, !b.folder); return { ok: true };
     }
     case 'elevate': {
-      const r = await runPS('action', { op: 'elevate', node: process.execPath, script: __filename, cwd: __dirname });
+      const r = await runPS('action', { op: 'elevate', node: process.execPath, script: __filename, cwd: __dirname, hidden: TRAY, extra: TRAY ? ARGS.filter(a => a === '--tray' || a.startsWith('--parent=')) : [] });
       if (r.ok) setTimeout(() => { server.close(); process.exit(0); }, 700);
       return done(r);
     }
@@ -1016,7 +1126,17 @@ async function route(method, p, q, body) {
     case 'GET /api/scan/view': return scanView(getJob(q.id), q.path);
     case 'GET /api/scan/result': { const j = getJob(q.id); return { status: jobStatus(j), largest: j.largest, old: j.old, types: j.types, dupes: j.dupGroups }; }
     case 'POST /api/scan/cancel': { const j = jobs.get(body.id); if (j) j.cancel = true; return { ok: true }; }
-    case 'POST /api/action': return doAction(body);
+    case 'GET /api/hardware': return getHardware(q.force === '1');
+    case 'GET /api/log': return { items: store.log.all() };
+    case 'GET /api/alerts': return getAlerts();
+    case 'POST /api/alerts/check': return runCheck(null, 2);
+    case 'GET /api/photos/status': return { status: photos.status() };
+    case 'GET /api/photos/result': return photos.result();
+    case 'POST /api/photos/start': return photos.start(body.path, body.level);
+    case 'GET /api/move/candidates': return moveCandidates();
+    case 'GET /api/move/status': return { job: mover.status(), records: mover.records() };
+    case 'POST /api/move/start': return startMove(body);
+    case 'POST /api/action': return loggedAction(body);
     default: { const e = new Error('Not found'); e.code = 404; throw e; }
   }
 }
@@ -1028,12 +1148,16 @@ server = http.createServer(async (req, res) => {
     if (req.method === 'GET' && (u.pathname === '/' || u.pathname === '/index.html')) {
       const html = INDEX_HTML.replace('__LD_TOKEN__', TOKEN);
       res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'X-Frame-Options': 'DENY',
-        'Content-Security-Policy': "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-ancestors 'none'" });
+        'Content-Security-Policy': "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; frame-ancestors 'none'" });
       return res.end(html);
     }
     if (u.pathname === '/ping') return send(res, 200, { app: 'laptop-doctor', instance: INSTANCE, stale: codeStamp() > STARTED_STAMP + 1000 });
     if (!u.pathname.startsWith('/api/')) return send(res, 404, { error: 'Not found' });
     if (req.headers['x-token'] !== TOKEN) return send(res, 401, { error: 'This page belongs to an older Laptop Doctor session — reload the page.' });
+    if (req.method === 'GET' && u.pathname === '/api/photos/thumb') {
+      const f = photos.thumb(Number(u.searchParams.get('id'))); if (!f || !fs.existsSync(f)) return send(res, 404, { error: 'No preview' });
+      res.writeHead(200, { 'Content-Type': 'image/jpeg', 'Cache-Control': 'no-store' }); return fs.createReadStream(f).pipe(res);
+    }
     const body = req.method === 'POST' ? await readBody(req) : {};
     send(res, 200, await route(req.method, u.pathname, Object.fromEntries(u.searchParams), body));
   } catch (e) {
@@ -1063,8 +1187,15 @@ function listen(tries = 0) {
     console.log(`\n  Laptop Doctor is running at ${url}`);
     console.log('  Keep this window open while you use it. Close it (or press Ctrl+C) to stop.\n');
     if (!ARGS.includes('--no-open') && !ARGS.includes('--elevated')) startDetached([url]);
-    getOverview().catch(() => {});
+    try { mover.recover(); } catch (e) { console.error(e.message); }
+    getHardware().catch(() => {}).then(() => getOverview(true)).catch(() => {});
     getProcesses().catch(() => {});
   });
 }
-listen();
+if (ARGS.includes('--check')) runCheck(notify).then(() => process.exit(0), e => { console.error(e.message); process.exit(1); });
+else {
+  // Started by the tray app: stop when it stops, so nothing is left running.
+  const parent = Number((ARGS.find(a => a.startsWith('--parent=')) || '').split('=')[1]);
+  if (parent) setInterval(() => { try { process.kill(parent, 0); } catch (e) { if (e.code === 'ESRCH' && (mover.status() || {}).state !== 'running') process.exit(0); } }, 5000).unref();
+  listen();
+}

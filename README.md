@@ -17,7 +17,8 @@ It runs on your own machine, has no npm dependencies, and only makes changes whe
 ## How it can improve your laptop
 
 - **Speed:** find memory-hungry and forgotten background processes, turn off startup apps you don't need, and set optional services to start only when needed.
-- **Disk space:** clear temp files and caches, find leftovers, large files, files untouched for over a year, and exact duplicates.
+- **Disk space:** clear temp files and caches, find leftovers, large files, files untouched for over a year, exact duplicates and similar photos. Move big folders to another drive without breaking the programs that use them.
+- **Hardware:** see battery wear and drain, SSD wear and temperatures, and get a notification before a problem grows.
 - **Security:** see installed software that no longer gets security fixes, and update apps through winget.
 - **Stability:** see BIOS and driver age, compare Windows Update offers with what is installed, and create a restore point first.
 - **Developer machines:** measure Gradle, npm, Android emulator, SDK and old IDE folders, and get Microsoft Defender exclusion suggestions for build folders. Exclusions speed up builds, but Defender stops scanning those folders, so add only ones you trust.
@@ -85,11 +86,21 @@ Keep the project free of npm dependencies, keep the confirmation dialogs and pat
 and test on another port with LD_PORT=7778. Do not run any cleanup action while testing.
 ```
 
+### Build an installer
+
+This makes a normal Windows installer with a tray icon and no black window. PCs you install it on don't need Node.js.
+
+```powershell
+powershell -ExecutionPolicy Bypass -File installer\build.ps1
+```
+
+The result is `dist\LaptopDoctor-Setup.exe`. It installs for your Windows account only, and you remove it from **Settings → Apps → Installed apps**. It isn't code-signed, so Windows SmartScreen may warn when you open a downloaded copy.
+
 ### Update, move or remove
 
 - **Update:** run `git pull` in the folder, or download the ZIP again, then restart Laptop Doctor.
 - **Another port:** set the `LD_PORT` environment variable.
-- **Remove:** close the black window and delete the folder. Changes you made with the tool, such as disabled startup apps, stay as they are.
+- **Remove:** turn off background checks on the Alerts page, close the black window and delete the folder. Delete `%LOCALAPPDATA%\LaptopDoctor` too if you don't need the activity list. Changes you made with the tool, such as disabled startup apps, stay as they are.
 
 ### If it doesn't start
 
@@ -112,6 +123,13 @@ and test on another port with LD_PORT=7778. Do not run any cleanup action while 
 | **Cleanup** | Temp files, Recycle Bin, browser and build caches, emulator data, old tool versions, hibernation file |
 | **Disk explorer** | Folder sizes, largest files, old files, space by type, duplicate finder |
 | **Speed tune-up** | Defender exclusions, power mode, visual effects, Storage Sense, TRIM, hardware advice |
+| **Similar photos** | Finds photos that look alike even if the size, name or quality differs, and shows them side by side |
+| **Move folders** | Copies a big folder to another internal drive, checks every file, and leaves a link in the old place. You delete the original copy yourself, or move it back |
+| **Battery & hardware** | Battery capacity over time and drain, SSD health, temperatures. SSD wear and temperature need admin rights |
+| **Alerts** | Optional background checks for low disk space, high memory, long uptime, drive problems and a worn battery |
+| **Activity & undo** | Everything you changed with the tool, with Undo for startup apps, services, recycled files, hibernation and Defender exclusions |
+
+The **PDF report** button on the dashboard saves a summary to your Downloads folder, for example for a repair shop. It leaves out the service tag, user name, PC name and folder paths. It needs Microsoft Edge.
 
 ## Safety and privacy
 
@@ -120,6 +138,9 @@ and test on another port with LD_PORT=7778. Do not run any cleanup action while 
 - **Dell laptops:** the button for Dell's driver page includes your service tag in the link, so Dell receives it when you click. The tag is also shown on the Updates page, so hide it before sharing screenshots.
 - **You stay in control.** Deleting, uninstalling and ending programs ask for confirmation first. Startup on/off switches apply right away and can be switched back.
 - **Recycle Bin first.** Files and leftover folders go to the Recycle Bin. Windows may permanently delete items too large for it.
+- **Moved folders:** the original is kept until you press **Delete spare copy**. If a file is in use or doesn't match, the move stops and the original stays as it was.
+- **Background checks are off** until you turn them on. They add one task, "Laptop Doctor check", to Windows Task Scheduler, and it only reads and notifies.
+- **Stored on your PC:** settings, the activity list and photo previews are in `%LOCALAPPDATA%\LaptopDoctor`.
 - **Permanent deletion** is used for data that can be re-created, such as caches, temp files and old tool versions, and when you empty the Recycle Bin or delete a WSL distro.
 - **Protected locations.** Windows and Program Files folders, drive roots and whole profile folders are refused in the Disk explorer.
 
@@ -134,16 +155,18 @@ Ideas are welcome:
 
 Both are also in the app's sidebar. You need a GitHub account, and issues are public, so leave out personal details.
 
-Ideas being considered: a near-duplicate photo finder, and safely moving large folders to another drive.
+Ideas being considered: history and trends over time, and an optional AI assistant.
 
 ## Project layout
 
 | Path | Purpose |
 |---|---|
 | `server.js` | Local web server, analysis rules and actions |
-| `ps/*.ps1` | PowerShell helpers for system information and actions |
+| `lib/` | Photo finder, folder moves, alerts, PDF report and activity list |
+| `ps/` | PowerShell helpers for system information and actions |
 | `public/index.html` | The dashboard |
 | `Start Laptop Doctor.cmd` | Launcher |
+| `installer/` | Tray app, installer and build script |
 
 ## Licence
 

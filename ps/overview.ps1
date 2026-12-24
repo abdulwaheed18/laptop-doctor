@@ -7,7 +7,7 @@ $disks = @(Get-PhysicalDisk -ErrorAction SilentlyContinue | ForEach-Object {
   [pscustomobject]@{ name = $_.FriendlyName; media = "$($_.MediaType)"; bus = "$($_.BusType)"; size = [int64]$_.Size; health = "$($_.HealthStatus)" }
 })
 $vols = @(Get-Volume -ErrorAction SilentlyContinue | Where-Object { $_.DriveLetter -and "$($_.DriveType)" -eq 'Fixed' -and $_.Size -gt 0 } | Sort-Object DriveLetter | ForEach-Object {
-  [pscustomobject]@{ letter = "$($_.DriveLetter)"; label = $_.FileSystemLabel; size = [int64]$_.Size; free = [int64]$_.SizeRemaining }
+  [pscustomobject]@{ letter = "$($_.DriveLetter)"; label = $_.FileSystemLabel; size = [int64]$_.Size; free = [int64]$_.SizeRemaining; fs = "$($_.FileSystem)" }
 })
 $pf = @(Get-CimInstance Win32_PageFileUsage -ErrorAction SilentlyContinue | ForEach-Object {
   [pscustomobject]@{ name = $_.Name; allocMB = $_.AllocatedBaseSize; curMB = $_.CurrentUsage; peakMB = $_.PeakUsage }

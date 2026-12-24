@@ -29,7 +29,7 @@ aside{background:var(--side);border:1px solid var(--line);border-radius:20px;mar
 .logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px;padding:4px 8px 16px}
 .logo i{width:32px;height:32px;flex:none;border-radius:10px;background:linear-gradient(135deg,#46c8ff,#4d6bff 55%,#a05cff);display:grid;place-items:center;font-style:normal;color:#fff;font-weight:800;box-shadow:0 0 18px rgba(77,130,255,.5)}
 #nav{display:flex;flex-direction:column;gap:4px}
-.nav{all:unset;cursor:pointer;display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:12px;color:var(--muted);border:1px solid transparent;position:relative}
+.nav{all:unset;cursor:pointer;display:flex;align-items:center;gap:12px;padding:8px 12px;border-radius:12px;color:var(--muted);border:1px solid transparent;position:relative}
 .nav .nl{flex:1;white-space:nowrap}
 .ic{width:19px;height:19px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .nav:hover{background:var(--panel2);color:var(--text)}
@@ -137,6 +137,16 @@ input[type=text]:focus{outline:none;border-color:var(--accent)}
 .tune h4{margin:0;font-size:15px;display:flex;gap:8px;align-items:center}
 label.chk{display:inline-flex;gap:7px;align-items:center;color:var(--muted);cursor:pointer}
 .empty{padding:30px;text-align:center;color:var(--dim)}
+.pgrp{padding:14px;margin-bottom:12px}.pgrp .hd{display:flex;gap:10px;align-items:center;margin-bottom:10px;flex-wrap:wrap}
+.pics{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:12px}
+.pic{position:relative;border:2px solid var(--line);border-radius:12px;overflow:hidden;background:var(--panel2);font-size:12px;display:flex;flex-direction:column}
+.pic.sel{border-color:var(--bad)}.pic .im{height:132px;display:grid;place-items:center;cursor:pointer;background:rgba(0,0,0,.18);color:var(--dim)}
+.pic img{width:100%;height:132px;object-fit:contain;display:block}.pic .tx{padding:8px 10px;display:flex;flex-direction:column;gap:3px;min-width:0}
+.pic .tx b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pic .chip{position:absolute;left:8px;top:8px;background:var(--solid)}
+select,input[type=number]{background:var(--solid);border:1px solid var(--line);color:var(--text);border-radius:8px;padding:8px 10px;font:inherit}input[type=number]{width:84px}
+.sticky{position:sticky;top:10px;z-index:5;background:var(--solid);border:1px solid var(--line);border-radius:12px;padding:10px 14px;box-shadow:var(--shadow)}
+nav{scrollbar-width:thin}.nb{white-space:nowrap}
+.pre{white-space:pre-line;word-break:break-word}
 .dash{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px}
 .dash>.card{position:relative;overflow:hidden}
 .c7{grid-column:span 7}.c5{grid-column:span 5}
@@ -299,6 +309,11 @@ const ICONS = {
   clean: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/>',
   explore: '<path d="M3 6a1 1 0 0 1 1-1h5l2 3h9a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/>',
   tune: '<path d="M4 18a9 9 0 1 1 16 0"/><path d="m12 14 4-5"/>',
+  photos: '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.5"/><path d="m4 18 5-5 4 4 3-3 4 4"/>',
+  move: '<path d="M4 7h11l-3-3M20 17H9l3 3"/>',
+  hw: '<rect x="3" y="8" width="15" height="9" rx="2"/><path d="M21 11v3M7 11v3M11 11v3"/>',
+  alerts: '<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/>',
+  log: '<path d="M4 5v5h5"/><path d="M4.6 10A8 8 0 1 1 4 13"/><path d="M12 8v5l3 2"/>',
   theme: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6 19 19M5 19l1.4-1.4M17.6 6.4 19 5"/>',
   admin: '<path d="M12 3 5 6v5c0 5 3 8 7 10 4-2 7-5 7-10V6z"/>',
   idea: '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9V15h7v-1.1A6 6 0 0 0 12 3z"/>',
@@ -340,7 +355,7 @@ function pageDash() {
   const shortcuts = [['clean', 'Free up space'], ['procs', 'Free memory'], ['updates', 'Update apps'], ['startup', 'Faster startup'], ['explore', 'Find big files'], ['tune', 'Speed tune-up']];
   return `<div class="dash">
     <section class="card hero c7"><div class="split" style="align-items:flex-start"><div><div class="hi">${greet()}</div><h1>${esc(o.model)}</h1><div class="muted">${issues ? `${issues} thing${issues > 1 ? 's' : ''} to improve today.` : 'Everything looks good.'}</div></div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end"><button class="btn" data-act="refreshAll">↻ Rescan</button><span class="pill" id="clk">${clock()}</span></div></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end"><button class="btn" data-act="refreshAll">↻ Rescan</button><button class="btn" data-act="report">PDF report</button><span class="pill" id="clk">${clock()}</span></div></div>
       <div class="muted small" style="margin-top:14px">CPU now <b id="cpuK" style="color:var(--text);font-size:15px">—</b></div><div class="chart" id="cpuS"></div></section>
     <section class="card c5"><h2>Laptop health</h2><div class="split" style="justify-content:flex-start">${ring(score, String(score), 'out of 100')}<div><div style="font-size:20px;font-weight:650">${label}</div><div class="muted" style="margin-top:4px">${issues ? 'See “What to improve” below' : 'Nothing urgent'}</div><div class="dim small" style="margin-top:6px">${S.defs && S.measuring.size ? 'still measuring storage…' : ''}</div></div></div></section>
     <section class="card c7"><h2>Memory <span class="muted">Live</span></h2><div class="split"><div><div class="big" id="memK">—</div><div id="memL" class="muted" style="margin-top:4px"></div>
@@ -656,8 +671,100 @@ function pageUpdates() {
 }
 const linkBtn = (url, label, cls = 'ghost') => `<button class="btn sm ${cls}" data-act="openUrl" data-arg="${esc(url)}">${esc(label)} ↗</button>`;
 
+// ------------------------------------------------------------------ photos, move, hardware, alerts, activity
+Object.assign(S, { photoPath: '%USERPROFILE%\\Pictures', photoLevel: 'same', ph: null, phGroups: [], phShow: 40, psel: new Set(), movePath: '', moveTo: '', mv: null, mvc: null, hw: null, al: null, log: null });
+const LOADERS = { photos: () => loadPhotos(), move: () => { loadMove(); if (!S.mvc) loadMoveCandidates(); }, hw: () => loadHw(), alerts: () => loadAlerts(), log: () => loadLog() };
+const prog = (done, total) => `<div class="bar" style="margin-top:10px"><i style="width:${total ? Math.min(100, 100 * done / total) : 3}%"></i></div>`;
+const when = t => new Date(t).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' });
+
+const thumbs = new Map(), waiting = new Set();
+function dropThumbs() { for (const u of thumbs.values()) URL.revokeObjectURL(u); thumbs.clear(); }
+const thumbSeen = new IntersectionObserver(es => es.forEach(async e => {
+  const id = e.target.dataset.th; if (!e.isIntersecting || thumbs.has(id) || waiting.has(id)) return; thumbSeen.unobserve(e.target); waiting.add(id);
+  try { const r = await fetch('/api/photos/thumb?id=' + id, { headers: { 'X-Token': TOKEN } }); if (!r.ok) throw 0; const u = URL.createObjectURL(await r.blob()); thumbs.set(id, u); const x = document.querySelector(`[data-th="${id}"]`); if (x) x.innerHTML = `<img src="${u}" alt="">`; }
+  catch { e.target.textContent = 'No preview'; } waiting.delete(id);
+}), { rootMargin: '400px' });
+async function loadPhotos() { try { const r = await api('/api/photos/result'); S.ph = r.status; S.phGroups = r.groups; rerenderIf('photos'); if (S.ph && S.ph.state === 'running') pollPhotos(); } catch (e) { toast(e.message, 'bad'); } }
+let photoTimer;
+function pollPhotos() { clearTimeout(photoTimer); photoTimer = setTimeout(async () => { try { S.ph = (await api('/api/photos/status')).status; } catch {} if (S.ph && S.ph.state === 'running') { rerenderIf('photos'); pollPhotos(); } else loadPhotos(); }, 1000); }
+function pagePhotos() {
+  const p = S.ph, run = p && p.state === 'running', G = S.phGroups;
+  const sel = G.flat().filter(f => S.psel.has(f.id)), extra = G.reduce((s, g) => s + g.slice(1).reduce((a, f) => a + f.size, 0), 0);
+  let body = '';
+  if (run) body = `<div class="card"><span class="spin"></span> <b>${esc(p.phase)}</b> ${p.done ? p.done.toLocaleString() + (p.total ? ' of ' + p.total.toLocaleString() : '') : ''}${prog(p.done, p.total)}<div class="muted small" style="margin-top:8px">Large folders take a while the first time. Photos already looked at are remembered, so the next scan is faster.</div></div>`;
+  else if (p && p.state === 'error') body = `<div class="banner bad">${esc(p.error)}</div>`;
+  else if (p && p.state === 'cancelled') body = '<div class="card empty">Scan cancelled</div>';
+  else if (p) body = `<div class="toolbar ${sel.length ? 'sticky' : ''}"><span><b>${G.length}</b> group${G.length === 1 ? '' : 's'} in ${p.photos.toLocaleString()} photos · up to <b>${fmt(extra)}</b> in extra copies</span><span style="flex:1"></span>
+      ${sel.length ? `<button class="btn ghost" data-act="photoNone">Clear selection</button><button class="btn danger" data-act="photoRecycle">Recycle ${sel.length} (${fmt(sel.reduce((s, f) => s + f.size, 0))})</button>` : G.length ? '<button class="btn" data-act="photoAllRest">Select all but the best in groups shown</button>' : ''}</div>
+    ${p.online ? `<div class="muted small" style="margin-bottom:10px">Skipped ${p.online.toLocaleString()} online-only cloud photo${p.online === 1 ? '' : 's'}, to avoid downloading.</div>` : ''}${p.skipped ? `<div class="muted small" style="margin-bottom:10px">${p.skipped.toLocaleString()} photo${p.skipped === 1 ? '' : 's'} couldn’t be read (damaged, or a format such as HEIC without its Windows add-on).</div>` : ''}
+    ${G.length ? G.slice(0, S.phShow).map((g, k) => `<div class="card pgrp"><div class="hd"><b>${g.length} alike</b><span class="muted small">${fmt(g.slice(1).reduce((s, f) => s + f.size, 0))} in extra copies</span><span style="flex:1"></span><button class="btn sm" data-act="photoRest" data-arg="${k}">Select all but the best</button></div>
+      <div class="pics">${g.map((f, i) => `<div class="pic ${S.psel.has(f.id) ? 'sel' : ''}">${S.psel.has(f.id) ? '<span class="chip bad">Selected</span>' : i ? '' : '<span class="chip good">Largest</span>'}<div class="im" data-act="photoSel" data-arg="${f.id}" data-th="${f.id}">${thumbs.has(String(f.id)) ? `<img src="${thumbs.get(String(f.id))}" alt="">` : '…'}</div>
+        <div class="tx"><b title="${esc(f.path)}">${esc(base(f.path))}</b><span class="muted">${f.w}×${f.h} · ${fmt(f.size)}</span><span class="muted">${new Date(f.mtime).toLocaleDateString()}</span><button class="btn sm ghost" data-act="photoReveal" data-arg="${f.id}">Show in folder</button></div></div>`).join('')}</div></div>`).join('') : '<div class="card empty">No similar photos found</div>'}
+    ${G.length > S.phShow ? `<button class="btn" data-act="photoMore">Show more (${G.length - S.phShow} left)</button>` : ''}`;
+  setTimeout(() => document.querySelectorAll('[data-th]').forEach(x => { if (!x.querySelector('img')) thumbSeen.observe(x); }), 0);
+  return `<div class="ph"><h1>Similar photos</h1><div class="sub">Finds photos that look alike even if the size, name or quality differs. Look at each group before removing anything. The largest version is marked, but it isn’t always the best shot.</div></div>
+  <div class="toolbar"><input type="text" data-input="photoPath" value="${esc(S.photoPath)}" placeholder="Folder, e.g. D:\\Photos" aria-label="Folder to scan" style="min-width:300px"><select data-change="photoLevel" aria-label="How alike"><option value="same" ${S.photoLevel === 'same' ? 'selected' : ''}>Nearly identical</option><option value="similar" ${S.photoLevel === 'similar' ? 'selected' : ''}>Similar shots (bursts)</option></select>
+  ${run ? '<button class="btn danger" data-act="photoCancel">Stop</button>' : '<button class="btn primary" data-act="photoStart">Find similar photos</button>'}</div>${body}`;
+}
+
+const moveDest = p => { const v = (S.ov ? S.ov.volumes : []).filter(v => v.letter.toLowerCase() !== String(p || 'C').trim()[0]?.toLowerCase()).sort((a, b) => b.free - a.free)[0]; return v ? v.letter : ''; };
+let moveTimer;
+async function loadMove() {
+  try { const was = S.mv && S.mv.job && S.mv.job.state === 'running'; S.mv = await api('/api/move/status'); const j = S.mv.job; rerenderIf('move'); clearTimeout(moveTimer);
+    if (j && j.state === 'running') moveTimer = setTimeout(loadMove, 1000); else if (was) { toast(j.state === 'done' ? 'Finished' : j.error, j.state === 'done' ? 'good' : 'bad'); loadMoveCandidates(); loadOverview(true); } } catch (e) { toast(e.message, 'bad'); }
+}
+async function loadMoveCandidates() { try { S.mvc = await api('/api/move/candidates'); } catch (e) { S.mvc = { items: [] }; toast(e.message, 'bad'); } rerenderIf('move'); }
+function pageMove() {
+  const j = S.mv && S.mv.job, run = j && j.state === 'running', R = S.mv ? S.mv.records : [], V = S.ov ? S.ov.volumes : [];
+  return `<div class="ph"><h1>Move folders</h1><div class="sub">Frees a full drive by moving a big folder to another one. A link stays in the old place, so programs still find their files.</div></div>
+  ${V.length < 2 ? '<div class="banner info">This PC has only one internal drive, so there is nowhere to move folders to.</div>' : ''}
+  ${run ? `<div class="card" style="margin-bottom:16px"><span class="spin"></span> <b>${esc(j.phase)}</b> ${j.total ? `${fmt(j.done)} of ${fmt(j.total)}` : ''}${prog(j.done, j.total)}<div class="muted small path" style="margin:10px 0">${esc(j.from)} → ${esc(j.to)}</div><button class="btn sm danger" data-act="moveCancel">Cancel</button></div>`
+    : j && j.state === 'error' ? `<div class="banner bad"><div class="grow"><b>${j.error === 'Cancelled' ? 'Cancelled. The original folder is unchanged' : 'The folder was not moved'}</b>${j.error === 'Cancelled' ? '' : `<div class="muted small">${esc(j.error)}</div>`}</div></div>` : ''}
+  ${R.length ? `<div class="card" style="margin-bottom:16px"><h2>Moved folders</h2>${R.map(r => `<div class="rec" style="margin-bottom:10px"><span class="dot ${!r.ok ? 'bad' : r.extra.length ? 'warn' : 'good'}"></span><div><b>${esc(base(r.from))}</b><div class="muted small path">${r.state === 'moved' ? `${esc(r.from)} → ${esc(r.to)}` : `Back at ${esc(r.from)}`} · ${fmt(r.size)} · ${when(r.movedAt)}</div>
+      ${!r.ok ? '<div class="small" style="margin-top:6px">The link or folder is missing. Nothing will be deleted here.</div>' : r.extra.length ? '<div class="small" style="margin-top:6px"><b style="display:inline">Last step:</b> check that your programs work, then delete the spare copy to free the space.</div>' : ''}
+      <div class="acts">${r.ok && r.extra.length ? `<button class="btn sm primary" data-act="moveFinalize" data-arg="${r.id}" ${run ? 'disabled' : ''}>Delete spare copy</button>` : ''}${r.ok && r.state === 'moved' ? `<button class="btn sm" data-act="moveBack" data-arg="${r.id}" ${run ? 'disabled' : ''}>Move back</button>` : ''}</div></div></div>`).join('')}</div>` : ''}
+  <div class="toolbar"><input type="text" data-input="movePath" value="${esc(S.movePath)}" placeholder="Folder to move, e.g. C:\\VMs" aria-label="Folder to move" style="min-width:300px"><select data-change="moveTo" aria-label="Destination drive"><option value="">Drive with most space</option>${V.map(v => `<option value="${esc(v.letter)}" ${S.moveTo === v.letter ? 'selected' : ''}>${esc(v.letter)}: (${fmt(v.free)} free)</option>`).join('')}</select><button class="btn primary" data-act="moveStart" data-arg="" ${run ? 'disabled' : ''}>Move…</button></div>
+  ${!S.mvc ? loading('Measuring folders that are usually safe to move…') : `<div class="card" style="padding:0"><table><thead><tr><th>Good candidates</th><th class="num">Size</th><th></th></tr></thead><tbody>${S.mvc.items.map(c => `<tr><td><b>${esc(c.note)}</b><div class="muted small path">${esc(c.path)}</div></td><td class="num"><b>${fmt(c.size)}</b></td><td class="num">${moveDest(c.path) ? `<button class="btn sm" data-act="moveStart" data-arg="${esc(c.path)}" ${run ? 'disabled' : ''}>Move to ${esc(S.moveTo && S.moveTo !== c.path[0] ? S.moveTo : moveDest(c.path))}:</button>` : ''}</td></tr>`).join('') || '<tr><td class="empty">No large movable folders found. You can enter one above.</td></tr>'}</tbody></table></div>`}`;
+}
+
+async function loadHw(force) { try { S.hw = await api('/api/hardware' + (force ? '?force=1' : '')); if (S.ov && S.ov.battery && S.hw.battery) { S.ov.battery.design = S.hw.battery.design; S.ov.battery.full = S.hw.battery.full; } } catch (e) { toast(e.message, 'bad'); } rerenderIf('hw', 'dash'); }
+function pageHw() {
+  const h = S.hw; if (!h) return loading('Reading battery and drive information…');
+  const b = h.battery, hp = b && b.design ? Math.round(100 * b.full / b.design) : null, wh = n => (n / 1000).toFixed(1) + ' Wh';
+  const used = b ? b.history.filter(x => x.h >= 0.25 && x.mwh / x.h > 2000 && x.mwh / x.h < 150000 && Date.now() - new Date(x.d) < 90 * 864e5) : [], hrs = used.reduce((s, x) => s + x.h, 0), avgW = hrs >= 1 ? used.reduce((s, x) => s + x.mwh, 0) / hrs / 1000 : null;
+  const hist = b ? b.history.filter(x => x.full > 0) : [], step = Math.max(1, Math.ceil(hist.length / 12)), pts = hist.filter((_, i) => (hist.length - 1 - i) % step === 0);
+  const temps = [...h.ssd.filter(d => d.temp).map(d => [d.name, d.temp, 60, 70]), ...h.gpu.map(g => [g.name, g.temp, 80, 90]), ...h.zones.map(z => ['System sensor', z.temp, 80, 95])];
+  return `<div class="ph"><h1>Battery &amp; hardware</h1><div class="sub">Early signs of wear in the battery and drives, and current temperatures.</div><button class="btn" data-act="hwRefresh">↻ Refresh</button></div>
+  ${hp != null && hp < 40 ? `<div class="banner bad"><div class="grow"><b>The battery is worn out: it holds ${hp}% of its original capacity</b><div class="muted small">Consider replacing it. Check that the laptop case, keyboard and touchpad are flat. If anything is bulging, stop charging it and have the battery replaced before using it further.</div></div></div>` : ''}
+  <div class="dash"><section class="card c5"><h2>Battery health</h2>${b && b.design ? `<div class="split" style="justify-content:flex-start">${ring(hp, hp + '%', 'of original')}<div><div class="info-grid"><div>When new</div><div>${wh(b.design)}</div><div>Now</div><div>${wh(b.full)}</div>${b.cycles ? `<div>Charge cycles</div><div>${b.cycles}</div>` : ''}</div></div></div>` : '<div class="muted">No battery information available</div>'}</section>
+  <section class="card c7"><h2>Battery drain</h2>${b ? `<div class="stats" style="margin-top:0"><div class="muted small">Right now<b style="color:var(--text)">${b.discharge > 0 ? (b.discharge / 1000).toFixed(1) + ' W' : b.plugged ? 'Plugged in' : '—'}</b></div><div class="muted small">Time left<b style="color:var(--text)">${b.discharge > 0 ? dur(3600 * b.remaining / b.discharge) : '—'}</b></div><div class="muted small">Usual drain<b style="color:var(--text)">${avgW ? avgW.toFixed(1) + ' W' : '—'}</b></div><div class="muted small">Full charge lasts about<b style="color:var(--text)">${avgW ? dur(3600 * b.full / 1000 / avgW) : '—'}</b></div></div><p class="muted small" style="margin:16px 0 0">“Usual drain” uses Windows’ records of battery use in the last 90 days. Unplug and press Refresh to see the live drain.</p>` : '<div class="muted">No battery found</div>'}</section>
+  ${pts.length > 2 ? `<section class="card" style="grid-column:1/-1"><h2>Battery capacity over time <span class="muted">Share of original</span></h2><div class="cols">${pts.map(x => { const p = Math.round(100 * x.full / b.design); return `<div class="col"><b>${p}%</b><div class="tr"><i style="height:${Math.min(100, p)}%"></i></div><span>${new Date(x.d).toLocaleDateString([], { month: 'short', year: '2-digit' })}</span></div>`; }).join('')}</div></section>` : ''}
+  <section class="card c7"><h2>Drives</h2>${h.ssd.map(d => `<div style="margin-bottom:16px"><b>${esc(d.name)}</b> <span class="chip ${d.health === 'Healthy' ? 'good' : 'bad'}">${esc(d.health)}</span><div class="muted small">${esc(d.media)} · ${fmt(d.size)}</div>${d.wear != null ? `<div class="stat" style="margin-top:10px"><span>Rated life used</span><span class="muted">${d.wear}%</span><div class="bar"><i style="width:${Math.max(1, Math.min(100, d.wear))}%${d.wear >= 80 ? ';background:var(--bad)' : ''}"></i></div></div>` : ''}${d.hours ? `<div class="small muted">${d.hours.toLocaleString()} hours powered on${d.readErr != null ? ` · ${d.readErr} unrecoverable read errors` : ''}</div>` : ''}</div>`).join('')}
+    ${h.admin ? (h.ssd.some(d => d.wear != null) ? '' : '<div class="muted small">This drive doesn’t report wear to Windows.</div>') : '<div class="muted small" style="margin-bottom:10px">Windows shows SSD wear, temperature and hours only to administrators.</div><button class="btn sm" data-act="elevate">Restart as admin</button>'}</section>
+  <section class="card c5"><h2>Temperatures</h2>${temps.length ? temps.map(([n, t, w, x]) => `<div class="stat"><span>${esc(n)}</span><span class="chip ${t >= x ? 'bad' : t >= w ? 'warn' : 'good'}">${t} °C</span></div>`).join('') : '<div class="muted">No readable sensors</div>'}<p class="dim small">Windows has no standard way to read the processor temperature, so it is shown only if the laptop provides it.</p></section></div>`;
+}
+
+async function loadAlerts() { try { S.al = await api('/api/alerts'); } catch (e) { toast(e.message, 'bad'); } rerenderIf('alerts'); }
+function pageAlerts() {
+  const a = S.al; if (!a) return loading('Reading alert settings…'); const s = a.settings;
+  const num = (k, label, unit, min, max) => `<label for="al-${k}">${label}</label><div><input type="number" id="al-${k}" min="${min}" max="${max}" value="${s[k]}"> ${unit}</div>`;
+  return `<div class="ph"><h1>Alerts</h1><div class="sub">Checks your laptop in the background and shows a Windows notification only when something needs attention, even when Laptop Doctor is closed.</div></div>
+  ${a.otherCopy ? '<div class="banner warn">Background checks are on, but they run another copy of Laptop Doctor. Press “Save” to use this one.</div>' : ''}
+  <div class="grid g2"><div class="card"><h2>Background checks <span class="chip ${a.on ? 'good' : ''}">${a.on ? 'On' : 'Off'}</span></h2><div class="info-grid" style="align-items:center;gap:12px 16px">${num('hours', 'Check every', 'hours', 1, 24)}${num('diskPct', 'Warn when a drive has less than', '% free', 3, 40)}${num('memPct', 'Warn when memory is over', '% full', 60, 99)}${num('uptimeDays', 'Remind me to restart after', 'days', 1, 60)}</div>
+    <p class="muted small">It also warns about drive problems and a worn-out battery. The same warning isn’t repeated for at least a day. Nothing stays in memory between checks.</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" data-act="alertsSave">${a.on ? 'Save' : 'Turn on'}</button>${a.on ? '<button class="btn" data-act="alertsOff">Turn off</button>' : ''}<button class="btn ghost" data-act="alertsTest">Send a test notification</button></div>${a.on && a.next ? `<p class="dim small">Next check: ${when(a.next)}</p>` : ''}</div>
+  <div class="card"><h2>Last check <button class="btn sm" data-act="alertsCheck">Check now</button></h2>${a.last ? `<div class="muted small" style="margin-bottom:12px">${when(a.last.at)}</div><div class="recs">${a.last.items.map(i => `<div class="rec"><span class="dot warn"></span><div><b>${esc(i.title)}</b><div class="acts"><button class="btn sm" data-act="nav" data-arg="${esc(i.page)}">See details</button></div></div></div>`).join('') || '<div class="empty">Nothing needs attention</div>'}</div>` : '<div class="empty">No check has run yet</div>'}</div></div>`;
+}
+
+async function loadLog() { try { S.log = (await api('/api/log')).items; } catch (e) { toast(e.message, 'bad'); } rerenderIf('log'); }
+function pageLog() {
+  const L = S.log; if (!L) return loading('Reading activity…');
+  return `<div class="ph"><h1>Activity &amp; undo</h1><div class="sub">Everything you changed with Laptop Doctor. The list is kept only on this PC.</div>${L.length ? '<button class="btn ghost" data-act="logClear">Clear list</button>' : ''}</div>
+  ${L.length ? `<div class="card" style="padding:0"><table><thead><tr><th>When</th><th>What</th><th></th></tr></thead><tbody>${L.slice(0, 300).map(e => `<tr><td class="muted small" style="white-space:nowrap">${when(e.time)}</td><td><b>${esc(e.title)}</b>${e.detail ? `<div class="muted small pre">${esc(e.detail)}</div>` : ''}</td><td class="num">${e.undone ? '<span class="chip good">Undone</span>' : e.undo ? `<button class="btn sm" data-act="undo" data-arg="${e.id}">Undo</button>` : e.page ? `<button class="btn sm ghost" data-act="nav" data-arg="${esc(e.page)}">Open</button>` : '<span class="dim small">Can’t be undone</span>'}</td></tr>`).join('')}</tbody></table></div>` : '<div class="card empty">Nothing yet. Changes you make will appear here, with an Undo button where possible.</div>'}`;
+}
+
 // ------------------------------------------------------------------ render & nav
-const PAGES = { dash: ['Dashboard', pageDash], procs: ['Memory & apps', pageProcs], startup: ['Startup & services', pageStartup], apps: ['Apps & leftovers', pageApps], updates: ['Updates & drivers', pageUpdates], clean: ['Cleanup', pageClean], explore: ['Disk explorer', pageExplore], tune: ['Speed tune-up', pageTune] };
+const PAGES = { dash: ['Dashboard', pageDash], procs: ['Memory & apps', pageProcs], startup: ['Startup & services', pageStartup], apps: ['Apps & leftovers', pageApps], updates: ['Updates & drivers', pageUpdates], clean: ['Cleanup', pageClean], explore: ['Disk explorer', pageExplore], tune: ['Speed tune-up', pageTune], photos: ['Similar photos', pagePhotos], move: ['Move folders', pageMove], hw: ['Battery & hardware', pageHw], alerts: ['Alerts', pageAlerts], log: ['Activity & undo', pageLog] };
 function badge(k) { try { return badgeInner(k); } catch (e) { console.warn('badge', k, e); return ''; } }
 function badgeInner(k) {
   if (k === 'procs' && S.procs) { const n = S.procs.groups.filter(g => g.flag === 'leftover').length; return n ? `<span class="nb bad">${n}</span>` : ''; }
@@ -727,7 +834,7 @@ async function measureAll() {
 async function loadStorage() { const r = await api('/api/storage/targets'); S.defs = r.targets; Object.assign(S.tm, r.measured || {}); rerenderIf('clean'); measureAll(); }
 async function loadAll(force) {
   await loadOverview(force).catch(e => { $('#main').innerHTML = `<div class="banner bad">${esc(e.message)}</div>`; });
-  loadLive(); loadProcs(); loadStartup(); loadTune(); loadStorage().catch(e => toast(e.message, 'bad')); loadApps(force).then(() => loadUpdates(force));
+  loadHw(); loadLive(); loadProcs(); loadStartup(); loadTune(); loadStorage().catch(e => toast(e.message, 'bad')); loadApps(force).then(() => loadUpdates(force));
 }
 
 // ------------------------------------------------------------------ actions
@@ -773,7 +880,7 @@ async function recycle(paths) {
   dropPaths(paths); render(); measure('recycle');
 }
 const ACT = {
-  nav: arg => { S.page = arg; render(); window.scrollTo(0, 0); if (arg === 'procs') loadProcs(); if (arg === 'updates' && !S.updApps && !S.drv) loadUpdates(false); if (arg === 'tune' && !S.tune) loadTune(); },
+  nav: arg => { S.page = arg; render(); window.scrollTo(0, 0); if (arg === 'procs') loadProcs(); if (arg === 'updates' && !S.updApps && !S.drv) loadUpdates(false); if (LOADERS[arg]) LOADERS[arg](); if (arg === 'tune' && !S.tune) loadTune(); },
   refreshAll: (_, el) => busy(el, () => loadAll(true)),
   loadProcs: (_, el) => busy(el, loadProcs),
   loadStartup: (_, el) => busy(el, loadStartup),
@@ -851,6 +958,41 @@ const ACT = {
   }),
 };
 Object.assign(ACT, {
+  report: (_, el) => busy(el, async () => { const { score, recs } = computeRecs(); const r = await act({ op: 'report', score, recs: recs.map(({ sev, title, detail }) => ({ sev, title, detail })) }); toast('Report saved: ' + r.file, 'good'); }),
+  photoStart: (_, el) => busy(el, async () => {
+    if (!S.photoPath.trim()) return toast('Enter a folder to scan first.', 'warn');
+    S.psel.clear(); S.ph = await api('/api/photos/start', { path: S.photoPath, level: S.photoLevel }); S.phGroups = []; S.phShow = 40; dropThumbs(); render(); pollPhotos(); }),
+  photoCancel: async () => { await act({ op: 'photoCancel' }).catch(() => {}); },
+  photoSel: id => { id = +id; const g = S.phGroups.find(g => g.some(f => f.id === id)); if (S.psel.has(id)) S.psel.delete(id); else { if (g.filter(f => !S.psel.has(f.id)).length < 2) return toast('Keep at least one photo in each group.', 'warn'); S.psel.add(id); } render(); },
+  photoRest: k => { const g = S.phGroups[+k]; g.forEach((f, i) => i ? S.psel.add(f.id) : S.psel.delete(f.id)); render(); },
+  photoNone: () => { S.psel.clear(); render(); },
+  photoAllRest: () => { S.phGroups.slice(0, S.phShow).forEach(g => g.forEach((f, i) => i ? S.psel.add(f.id) : S.psel.delete(f.id))); render(); },
+  photoMore: () => { S.phShow += 40; render(); },
+  photoReveal: id => { const f = S.phGroups.flat().find(f => f.id === +id); act({ op: 'reveal', path: f.path }).catch(e => toast(e.message, 'bad')); },
+  photoRecycle: (_, el) => busy(el, async () => {
+    const f = S.phGroups.flat().filter(f => S.psel.has(f.id)), size = f.reduce((s, x) => s + x.size, 0);
+    if (!await confirmBox(`Send ${f.length} photo${f.length > 1 ? 's' : ''} to the Recycle Bin?`, `Frees <b>${fmt(size)}</b> once you empty the Recycle Bin. You can bring them back from <b>Activity &amp; undo</b> until then.<br><br>Windows may permanently delete items that don’t fit in the Recycle Bin.`, 'Send to Recycle Bin', true)) return;
+    try { await act({ op: 'recycle', paths: f.map(x => x.path) }); toast(`${f.length} photos sent to the Recycle Bin`, 'good'); } finally { S.psel.clear(); S.phGroups = (await api('/api/photos/result')).groups; render(); } }),
+  moveStart: (p, el) => busy(el, async () => {
+    const path = p || S.movePath, to = S.moveTo || moveDest(path);
+    if (!path.trim()) return toast('Enter a folder first.', 'warn'); if (!to) return toast('This PC has no other internal drive to move to.', 'warn');
+    if (!await confirmBox(`Move ${base(path)} to ${to}:?`, `<ol style="padding-left:18px"><li>Copies the folder to <span class="mono">${to}:\\Moved by Laptop Doctor</span></li><li>Compares every file with the original</li><li>Puts a link at <span class="mono">${esc(path)}</span>, so programs keep working</li></ol>The original copy <b>stays on your drive</b> until you delete it here, so space is freed only after that last step.<br><br>Close programs that use this folder first.`, 'Start moving')) return;
+    await api('/api/move/start', { path, to }); await loadMove(); }),
+  moveCancel: () => act({ op: 'moveCancel' }).catch(e => toast(e.message, 'bad')),
+  moveBack: (id, el) => busy(el, async () => { const r = S.mv.records.find(x => x.id === id);
+    if (!await confirmBox(`Move ${base(r.from)} back?`, `Copies the current files back to <span class="mono">${esc(r.from)}</span>, checks them and removes the link. The copy on the other drive stays until you delete it.<br><br>Close programs that use this folder first.`, 'Move back')) return; await act({ op: 'moveBack', id }); await loadMove(); }),
+  moveFinalize: (id, el) => busy(el, async () => { const r = S.mv.records.find(x => x.id === id);
+    if (!await confirmBox('Delete the spare copy?', `Permanently deletes:<ul>${r.extra.map(p => `<li class="mono">${esc(p)}</li>`).join('')}</ul>The folder in use is <span class="mono">${esc(r.state === 'moved' ? r.to : r.from)}</span>. First open the programs that use it and check that everything works. <b>This can’t be undone.</b>`, 'Delete spare copy', true)) return;
+    const x = await act({ op: 'moveFinalize', id }); toast('Freed ' + fmt(x.freed), 'good'); await loadMove(); loadOverview(true); }),
+  hwRefresh: (_, el) => busy(el, () => loadHw(true)),
+  alertsSave: (_, el) => busy(el, async () => {
+    if (!S.al.on && !await confirmBox('Turn on background checks?', 'Adds a task named “Laptop Doctor check” to Windows Task Scheduler. It runs for about 15 seconds each time, shows a notification only when something needs attention, and changes nothing else. You can turn it off here at any time.', 'Turn on')) return;
+    const v = {}; for (const k of ['hours', 'diskPct', 'memPct', 'uptimeDays']) v[k] = $('#al-' + k).value; await act(Object.assign({ op: 'alertsOn' }, v)); await loadAlerts(); toast('Background checks are on', 'good'); }),
+  alertsOff: (_, el) => busy(el, async () => { await act({ op: 'alertsOff' }); await loadAlerts(); toast('Background checks are off'); }),
+  alertsTest: (_, el) => busy(el, async () => { await act({ op: 'alertsTest' }); toast('Test notification sent. If you don’t see it, check Windows Settings → System → Notifications and Do not disturb.'); }),
+  alertsCheck: (_, el) => busy(el, async () => { await api('/api/alerts/check', {}); await loadAlerts(); }),
+  undo: (id, el) => busy(el, async () => { const e = S.log.find(x => x.id === id); if (!await confirmBox('Undo this?', `<b>${esc(e.title)}</b><div class="pre small" style="margin-top:8px">${esc(e.detail)}</div>`, 'Undo')) return; try { await act({ op: 'undo', id }); toast('Undone', 'good'); } finally { await loadLog(); loadStartup(); } }),
+  logClear: (_, el) => busy(el, async () => { if (!await confirmBox('Clear the activity list?', 'Removes the history, including its Undo buttons. It doesn’t change anything else on your PC.', 'Clear', true)) return; await act({ op: 'logClear' }); await loadLog(); }),
   theme: () => { const r = document.documentElement, light = r.dataset.theme !== 'light'; if (light) r.dataset.theme = 'light'; else delete r.dataset.theme; try { localStorage.setItem('ld-theme', light ? 'light' : 'dark'); } catch {} renderNav(); },
   loadUpdates: (f, el) => busy(el, () => loadUpdates(f === '1')),
   openUrl: (url, el) => busy(el, () => act({ op: 'openUrl', url })),
@@ -907,6 +1049,7 @@ const CHG = {
 const INP = {
   q: el => { S.q = el.value; $('#procWrap').innerHTML = procsInner(); },
   scanPath: el => { S.scanPath = el.value; },
+  photoPath: el => { S.photoPath = el.value; }, movePath: el => { S.movePath = el.value; },
   appq: el => { S.appq = el.value; const pos = el.selectionStart; render(); const n = document.querySelector('[data-input="appq"]'); if (n) { n.focus(); n.setSelectionRange(pos, pos); } },
 };
 document.addEventListener('click', e => { const el = e.target.closest('[data-act]'); if (!el || el.disabled) return; const fn = ACT[el.dataset.act]; if (fn) { e.preventDefault(); fn(el.dataset.arg, el); } });
@@ -915,6 +1058,7 @@ document.addEventListener('input', e => { const el = e.target.closest('[data-inp
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'scanPath') ACT.scanStart(null, null); });
 
 S.sizeOf = {}; S.show = {};
+CHG.photoLevel = el => { S.photoLevel = el.value; }; CHG.moveTo = el => { S.moveTo = el.value; };
 loadAll(false); checkStale();
 setInterval(loadLive, 2000);
 setInterval(() => { if (document.hidden) return; if (S.page === 'procs' ? S.autoProc : S.page === 'dash') loadProcs(); }, 5000);
