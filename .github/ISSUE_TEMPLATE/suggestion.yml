@@ -1,0 +1,35 @@
+name: "💡 Suggestion"
+description: Suggest a feature or an improvement
+title: "[Suggestion] "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: "Issues are public. Please leave out service tags, usernames and personal folder names."
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem would this solve?
+      placeholder: "Example: my photo folder is huge and I can't tell which pictures are near-duplicates."
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like Laptop Doctor to do?
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Which area is it about?
+      options:
+        - Dashboard
+        - Memory & apps
+        - Startup & services
+        - Apps & leftovers
+        - Updates & drivers
+        - Cleanup
+        - Disk explorer
+        - Speed tune-up
+        - Something new

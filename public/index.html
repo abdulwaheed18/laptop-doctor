@@ -1,0 +1,831 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Laptop Doctor</title>
+<style>
+:root{
+  --bg:#0e1120;--panel:#161a2c;--panel2:#1c2138;--line:#272d4a;--text:#e8eaf4;--muted:#99a0bf;--dim:#6b7193;
+  --accent:#7090ff;--good:#3ecf8e;--warn:#f5a524;--bad:#f2555a;--info:#4fb6e8;--radius:12px;
+  font-family:"Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;font-size:14px;color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);display:grid;grid-template-columns:230px 1fr;min-height:100vh}
+aside{background:#0b0e1a;border-right:1px solid var(--line);padding:18px 12px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:4px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px;padding:4px 10px 18px}
+.logo i{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,#7090ff,#3ecf8e);display:grid;place-items:center;font-style:normal;color:#0b0e1a;font-weight:800}
+.nav{all:unset;cursor:pointer;display:flex;justify-content:space-between;align-items:center;padding:9px 12px;border-radius:8px;color:var(--muted)}
+.nav:hover{background:var(--panel);color:var(--text)}
+.nav.on{background:var(--panel2);color:var(--text);font-weight:600}
+.nb{font-size:11px;padding:1px 7px;border-radius:20px;background:var(--line);color:var(--text)}
+.nb.bad{background:rgba(242,85,90,.2);color:#ff8f93}.nb.warn{background:rgba(245,165,36,.18);color:#ffc35e}
+.side-foot{margin-top:auto;font-size:12px;color:var(--dim);padding:10px;display:flex;flex-direction:column;gap:8px}
+main{padding:26px 32px 60px;max-width:1380px;width:100%}
+.ph{display:flex;align-items:flex-end;gap:16px;margin-bottom:20px;flex-wrap:wrap}
+.ph h1{margin:0;font-size:24px;font-weight:650}
+.ph .sub{color:var(--muted);flex:1;min-width:200px}
+.grid{display:grid;gap:16px;margin-bottom:16px}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}.g2{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:1100px){.g4{grid-template-columns:repeat(2,1fr)}.g2,.g3{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px}
+.card h3{margin:0 0 12px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:600}
+.card h3+h3{margin-top:18px}
+.kpi-h{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.06em}
+.kpi{font-size:28px;font-weight:650;margin:6px 0 4px;font-variant-numeric:tabular-nums}
+.kpi small{font-size:14px;color:var(--muted);font-weight:400}
+.muted{color:var(--muted)}.dim{color:var(--dim)}.small{font-size:12px}.mono{font-family:Consolas,monospace;font-size:12px}
+.score{display:flex;align-items:center;gap:16px}
+.score .big{font-size:20px;font-weight:650}
+.btn{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;padding:7px 13px;border-radius:8px;background:var(--panel2);border:1px solid var(--line);font-size:13px;white-space:nowrap;color:var(--text)}
+.btn:hover{border-color:#3c4470;background:#232945}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#0b0e1a;font-weight:600}.btn.primary:hover{filter:brightness(1.1)}
+.btn.danger{background:rgba(242,85,90,.15);border-color:rgba(242,85,90,.5);color:#ff9a9d}.btn.danger:hover{background:rgba(242,85,90,.28)}
+.btn.ghost{background:transparent}
+.btn.sm{padding:4px 9px;font-size:12px}
+.btn[disabled]{opacity:.5;pointer-events:none}
+.chip{display:inline-block;font-size:11px;padding:2px 8px;border-radius:20px;background:var(--line);color:var(--muted);white-space:nowrap;vertical-align:middle}
+.chip.good{background:rgba(62,207,142,.15);color:#6ee7b0}.chip.bad{background:rgba(242,85,90,.16);color:#ff8f93}
+.chip.warn{background:rgba(245,165,36,.16);color:#ffc35e}.chip.info{background:rgba(79,182,232,.15);color:#7fd0f5}
+.recs{display:flex;flex-direction:column;gap:10px}
+.rec{display:grid;grid-template-columns:10px 1fr;gap:12px;padding:12px 14px;background:var(--panel2);border-radius:10px;border:1px solid var(--line)}
+.rec .dot{width:10px;height:10px;border-radius:50%;margin-top:5px}
+.dot.bad{background:var(--bad)}.dot.warn{background:var(--warn)}.dot.info{background:var(--info)}.dot.good{background:var(--good)}
+.rec b{display:block;margin-bottom:3px}
+.rec .acts{margin-top:9px;display:flex;gap:8px;flex-wrap:wrap}
+.bar{height:8px;background:var(--panel2);border-radius:6px;overflow:hidden}
+.bar>i{display:block;height:100%;border-radius:6px;background:var(--accent)}
+.vol{margin-bottom:14px}.vol .top{display:flex;justify-content:space-between;margin-bottom:6px}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-weight:600;color:var(--muted);font-size:12px;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+tr.click{cursor:pointer}tr.click:hover td{background:rgba(255,255,255,.02)}
+tr.sub td{background:#12162a;font-size:12px}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.minibar{height:4px;background:var(--panel2);border-radius:3px;margin-top:5px;overflow:hidden}.minibar i{display:block;height:100%;background:var(--accent)}
+.info-grid{display:grid;grid-template-columns:auto 1fr;gap:7px 16px;font-size:13px}.info-grid div:nth-child(odd){color:var(--muted)}
+.banner{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:10px;margin-bottom:16px;border:1px solid}
+.banner.bad{background:rgba(242,85,90,.08);border-color:rgba(242,85,90,.35)}.banner.warn{background:rgba(245,165,36,.07);border-color:rgba(245,165,36,.35)}
+.banner.info{background:rgba(79,182,232,.07);border-color:rgba(79,182,232,.3)}
+.banner .grow{flex:1}
+input[type=text]{background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:8px;padding:8px 11px;font:inherit;min-width:260px}
+input[type=text]:focus{outline:none;border-color:var(--accent)}
+.toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.switch{position:relative;display:inline-block;width:38px;height:21px;flex:none}
+.switch input{opacity:0;width:0;height:0}
+.switch span{position:absolute;inset:0;background:#353c5e;border-radius:20px;cursor:pointer;transition:.15s}
+.switch span:before{content:"";position:absolute;width:15px;height:15px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.15s}
+.switch input:checked+span{background:var(--good)}.switch input:checked+span:before{transform:translateX(17px)}
+.tgroup{margin-bottom:22px}.tgroup>h2{font-size:15px;margin:0 0 10px;color:var(--muted);font-weight:600}
+.trow{display:grid;grid-template-columns:1fr 110px 170px;gap:16px;align-items:center;padding:14px 16px;background:var(--panel);border:1px solid var(--line);border-radius:10px;margin-bottom:8px}
+.trow .tname{font-weight:600;margin-bottom:4px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.trow .tsize{font-size:18px;font-weight:650;text-align:right;font-variant-numeric:tabular-nums}
+.trow .tact{text-align:right;display:flex;gap:6px;justify-content:flex-end}
+.items{grid-column:1/-1;margin-top:4px}
+.items table td{font-size:12px;padding:7px 8px}
+.sum{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:20px}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:sp 0.8s linear infinite;vertical-align:middle}
+@keyframes sp{to{transform:rotate(360deg)}}
+.loading{padding:60px;text-align:center;color:var(--muted)}
+.crumbs{display:flex;gap:4px;flex-wrap:wrap;align-items:center;margin-bottom:12px;font-size:13px}
+.crumbs a{color:var(--accent);cursor:pointer}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:16px 0 14px}
+.tab{all:unset;cursor:pointer;padding:9px 14px;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-1px}
+.tab.on{color:var(--text);border-color:var(--accent)}
+.fbar{display:grid;grid-template-columns:minmax(160px,1.2fr) 3fr 90px;gap:12px;align-items:center;padding:7px 8px;border-radius:6px;cursor:pointer}
+.fbar:hover{background:var(--panel2)}
+.fbar .bar{height:10px}
+.path{word-break:break-all}
+#modal{position:fixed;inset:0;background:rgba(5,7,15,.65);display:grid;place-items:center;z-index:50}
+#modal[hidden]{display:none}
+.mbox{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px;width:min(560px,92vw);max-height:85vh;overflow:auto}
+.mbox h3{margin:0 0 12px;font-size:17px}
+.mbody{color:var(--muted);line-height:1.5}.mbody ul{padding-left:18px;margin:8px 0}
+.mact{display:flex;justify-content:flex-end;gap:10px;margin-top:18px}
+#toasts{position:fixed;right:20px;bottom:20px;display:flex;flex-direction:column;gap:8px;z-index:60}
+.toast{background:var(--panel2);border:1px solid var(--line);border-left:4px solid var(--info);padding:11px 15px;border-radius:8px;max-width:420px;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+.toast.good{border-left-color:var(--good)}.toast.bad{border-left-color:var(--bad)}.toast.warn{border-left-color:var(--warn)}
+.tune{display:flex;flex-direction:column;gap:10px}
+.tune .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:10px}
+.tune.card{display:flex}
+.tune p{margin:0;color:var(--muted);line-height:1.5}
+.tune h4{margin:0;font-size:15px;display:flex;gap:8px;align-items:center}
+label.chk{display:inline-flex;gap:7px;align-items:center;color:var(--muted);cursor:pointer}
+.empty{padding:30px;text-align:center;color:var(--dim)}
+</style>
+</head>
+<body>
+<aside>
+  <div class="logo"><i>+</i>Laptop Doctor</div>
+  <nav id="nav"></nav>
+  <div class="side-foot" id="sidefoot"></div>
+</aside>
+<main id="main"><div class="loading"><span class="spin"></span>&nbsp; Reading your system…</div></main>
+<div id="modal" hidden></div>
+<div id="toasts"></div>
+<script>
+'use strict';
+const TOKEN = "__LD_TOKEN__";
+const S = { page: 'dash', ov: null, live: null, procs: null, startup: null, defs: null, tm: {}, measuring: new Set(), tune: null,
+  scan: null, scanRes: null, scanView: null, scanTab: 'folders', sel: new Set(), q: '', expanded: new Set(), autoProc: true, dupes: false, scanPath: '' };
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fmt = b => { if (b == null || isNaN(b)) return '—'; const u = ['B', 'KB', 'MB', 'GB', 'TB']; let i = 0; b = +b; while (Math.abs(b) >= 1024 && i < 4) { b /= 1024; i++; } return (i === 0 || Math.abs(b) >= 100 ? b.toFixed(0) : b.toFixed(1)) + ' ' + u[i]; };
+const ago = ms => { if (!ms) return '—'; const d = (Date.now() - ms) / 864e5; if (d < 1) return 'today'; if (d < 2) return 'yesterday'; if (d < 60) return Math.floor(d) + ' days ago'; if (d < 730) return Math.floor(d / 30) + ' months ago'; return Math.floor(d / 365) + ' years ago'; };
+const dur = s => { const d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60); return d ? `${d}d ${h}h` : `${h}h ${m}m`; };
+const base = p => String(p).split('\\').pop();
+const dirOf = p => String(p).split('\\').slice(0, -1).join('\\');
+const pct = (a, b) => b ? Math.round(100 * a / b) : 0;
+const color = p => p >= 90 ? 'var(--bad)' : p >= 80 ? 'var(--warn)' : 'var(--accent)';
+const loading = t => `<div class="loading"><span class="spin"></span>&nbsp; ${esc(t)}</div>`;
+
+async function api(url, body) {
+  const r = await fetch(url, { method: body ? 'POST' : 'GET', headers: { 'X-Token': TOKEN, 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
+  const j = await r.json().catch(() => ({ error: 'Bad response from Laptop Doctor' }));
+  if (!r.ok || j.error) throw new Error(j.error || r.statusText);
+  if (j.ok === false) throw new Error((j.errors || []).join('\n') || 'Action failed');
+  return j;
+}
+const act = body => api('/api/action', body);
+function toast(msg, kind = 'info') { const t = document.createElement('div'); t.className = 'toast ' + kind; t.textContent = msg; $('#toasts').append(t); setTimeout(() => t.remove(), kind === 'bad' ? 10000 : 5000); }
+function confirmBox(title, html, ok = 'Continue', danger = false) {
+  return new Promise(res => {
+    const m = $('#modal');
+    m.innerHTML = `<div class="mbox"><h3>${esc(title)}</h3><div class="mbody">${html}</div><div class="mact"><button class="btn ghost" id="mNo">Cancel</button><button class="btn ${danger ? 'danger' : 'primary'}" id="mOk">${esc(ok)}</button></div></div>`;
+    m.hidden = false;
+    const close = v => { m.hidden = true; m.innerHTML = ''; res(v); };
+    $('#mNo').onclick = () => close(false); $('#mOk').onclick = () => close(true);
+    m.onclick = e => { if (e.target === m) close(false); };
+  });
+}
+const NEEDS_ADMIN = /access is denied|access denied|administrator|elevation|unauthorizedaccess|requested registry access|permission|0x80070005/i;
+async function busy(el, fn) {
+  const t = el ? el.innerHTML : '';
+  if (el) { el.disabled = true; el.innerHTML = '<span class="spin"></span> Working…'; }
+  try { await fn(); }
+  catch (e) {
+    toast(e.message, 'bad');
+    if (NEEDS_ADMIN.test(e.message) && !(S.ov && S.ov.admin)) toast('This needs administrator rights — use “Restart as admin” at the bottom left.', 'warn');
+  }
+  finally { if (el && el.isConnected) { el.disabled = false; el.innerHTML = t; } }
+}
+
+// ------------------------------------------------------------------ recommendations
+function storageSums() {
+  const s = { safe: 0, rebuild: 0, review: 0 };
+  for (const d of S.defs || []) { const m = S.tm[d.id]; if (m && s[d.cat] != null) s[d.cat] += m.reclaim || 0; }
+  return s;
+}
+function computeRecs() {
+  const o = S.ov; if (!o) return { score: null, recs: [] };
+  const R = []; let pen = 0;
+  const add = (sev, p, title, detail, actions = []) => { pen += p; R.push({ sev, title, detail, actions }); };
+  const memPct = S.live ? pct(S.live.memTotal - S.live.memFree, S.live.memTotal) : null;
+  const mc = S.procs && S.procs.groups.find(g => g.name === 'Memory Compression');
+  const mcTxt = mc && mc.ws > 300 * 2 ** 20 ? ` Windows is already compressing ${fmt(mc.ws)} of memory to cope.` : '';
+  if (memPct >= 85) add('bad', 20, `Memory is ${memPct}% full`, 'When RAM runs out Windows swaps to disk and everything feels slow. End leftovers and close heavy apps you are not using.' + mcTxt, [['See what is using it', 'nav', 'procs']]);
+  else if (memPct >= 70) add('warn', 8, `Memory is ${memPct}% used`, 'You are close to the point where Windows starts swapping.' + mcTxt, [['See what is using it', 'nav', 'procs']]);
+  const commit = o.commitTotalKB ? 1 - o.commitFreeKB / o.commitTotalKB : 0;
+  if (commit > .8) add('warn', 5, `Committed memory at ${Math.round(commit * 100)}%`, 'Programs have reserved most of RAM + page file. If it reaches 100% apps crash or freeze.');
+  if (S.procs) {
+    const left = S.procs.groups.filter(g => g.flag === 'leftover');
+    const tot = left.reduce((s, g) => s + g.ws, 0);
+    if (left.length) add(tot > 5e8 ? 'bad' : 'warn', tot > 5e8 ? 12 : 5, `${fmt(tot)} held by leftover processes`, left.map(g => `${g.name} ×${g.count}`).join(', ') + ' — finished or abandoned jobs still sitting in memory.', [['End leftovers', 'killLeftovers'], ['Details', 'nav', 'procs']]);
+    const dev = S.procs.groups.filter(g => g.flag === 'dev' && g.ws > 7e8);
+    if (dev.length) add('warn', 4, `Developer tools holding ${fmt(dev.reduce((s, g) => s + g.ws, 0))}`, dev.map(g => `${g.name} (${fmt(g.ws)})`).join(', ') + '. Build daemons and emulators keep running after you stop using them.', [['Review', 'nav', 'procs']]);
+  }
+  for (const v of o.volumes) {
+    const p = 100 * v.free / v.size;
+    if (p < 10) add('bad', 15, `Drive ${v.letter}: only ${fmt(v.free)} free (${p.toFixed(0)}%)`, 'Windows needs roughly 15–20% free space for updates, the page file and SSD wear-levelling. A nearly full SSD is also slower.', [['Free up space', 'nav', 'clean'], ['Find big folders', 'scanPath', `${v.letter}:\\`]]);
+    else if (p < 20) add('warn', 6, `Drive ${v.letter}: ${fmt(v.free)} free (${p.toFixed(0)}%)`, 'Getting low — aim for at least 15–20% free.', [['Free up space', 'nav', 'clean'], ['Find big folders', 'scanPath', `${v.letter}:\\`]]);
+  }
+  for (const d of o.disks) if (d.health && d.health !== 'Healthy') add('bad', 25, `Disk “${d.name}” reports ${d.health}`, 'Back up your important files now and consider replacing the drive.');
+  if (S.startup) {
+    const on = S.startup.items.filter(i => i.enabled && i.advice === 'disable');
+    if (on.length) add('warn', Math.min(10, on.length * 2), `${on.length} unnecessary app${on.length > 1 ? 's' : ''} start with Windows`, on.map(i => i.name).join(', ') + ' — they slow down boot and sit in memory all day.', [['Disable them', 'disableRecommended'], ['Review', 'nav', 'startup']]);
+    const sv = S.startup.services.filter(s => s.advice === 'manual' && s.mode === 'Auto');
+    if (sv.length) add('info', 3, `${sv.length} optional background service${sv.length > 1 ? 's' : ''} always running`, sv.map(s => s.display).join(', '), [['Review', 'nav', 'startup']]);
+  }
+  if (S.updApps) {
+    const U = S.updApps, sec = U.items.filter(i => i.security);
+    if (U.eol.length) add('bad', Math.min(12, U.eol.length * 3), `${U.eol.length} installed program${U.eol.length > 1 ? 's' : ''} no longer get security fixes`, U.eol.map(e => e.name).join(', ') + '.', [['See what to do', 'nav', 'updates']]);
+    if (sec.length) add('warn', Math.min(8, sec.length), `${sec.length} security-relevant app update${sec.length > 1 ? 's' : ''} available`, sec.slice(0, 8).map(i => `${i.name} ${i.version} → ${i.available}`).join(', ') + (sec.length > 8 ? '…' : ''), [['Review updates', 'nav', 'updates']]);
+  }
+  if (S.drv && Array.isArray(S.drv.drivers)) {
+    const g = S.drv.drivers.filter(d => (d.status === 'old' || d.status === 'wu') && d.cls === 'DISPLAY');
+    if (g.length) add('info', 2, 'Graphics drivers are several years old', g.map(d => `${d.device} (${d.date})`).join(', ') + '. Newer drivers can fix glitches and improve performance and battery life.', [['Where to get them', 'nav', 'updates']]);
+  }
+  if (S.left) {
+    const t = S.left.reduce((s, x) => s + x.size, 0);
+    if (t > 5e8) add('warn', 4, `${fmt(t)} left behind by removed apps and app caches`, [...new Set(S.left.filter(x => x.size > 5e7).map(x => x.app))].slice(0, 8).join(', ') + '.', [['Review leftovers', 'nav', 'apps']]);
+  }
+  const days = o.uptimeSec / 86400;
+  if (days >= 3) add('warn', 5, `Not restarted for ${Math.floor(days)} days`, 'A restart clears stuck processes and memory leaks and finishes pending updates.');
+  const ss = storageSums();
+  if (ss.safe + ss.rebuild > 2 * 2 ** 30) add('warn', 5, `${fmt(ss.safe + ss.rebuild)} of junk and caches can be cleaned`, 'Temporary files, Recycle Bin, browser and build caches — none of it is your personal data.', [['Open Cleanup', 'nav', 'clean']]);
+  if (ss.review > 2 * 2 ** 30) add('info', 2, `${fmt(ss.review)} to review`, 'Old tool versions, unused emulator images, quick-boot snapshots and the hibernation file.', [['Open Cleanup', 'nav', 'clean']]);
+  const b = o.battery;
+  if (b && b.full && b.design) { const hp = Math.round(100 * b.full / b.design); if (hp < 70) add(hp < 50 ? 'bad' : 'warn', hp < 50 ? 6 : 3, `Battery holds ${hp}% of its original capacity`, `Full charge ${Math.round(b.full / 1000)} Wh vs ${Math.round(b.design / 1000)} Wh when new. A worn battery can also make the laptop throttle on battery power.`); }
+  const gb = o.ramTotal / 2 ** 30;
+  if (gb < 17 && (memPct ?? 0) >= 70) {
+    const mods = o.memModules.map(m => fmt(m.cap)).join(' + ');
+    const max = o.maxMemKB ? Math.round(o.maxMemKB / 2 ** 20) : null;
+    add('info', 0, 'Upgrade idea: more RAM', `${o.memModules.length} module(s) installed (${mods || '?'})${max ? `; the board reports support for up to ${max} GB` : ''}. For Android Studio + emulator + Chrome, 32 GB makes a big difference.`, [['Hardware details', 'nav', 'tune']]);
+  }
+  if (S.tune && S.tune.exclusionsKnown && S.tune.suggested.some(s => !s.excluded)) add('info', 2, 'Antivirus scans every build file', 'Excluding Gradle, SDK and project folders from Defender speeds up Android builds noticeably.', [['Fix in Tune-up', 'nav', 'tune']]);
+  if (!R.length) R.push({ sev: 'good', title: 'Everything looks healthy', detail: 'No problems found right now.', actions: [] });
+  const order = { bad: 0, warn: 1, info: 2, good: 3 };
+  R.sort((a, b) => order[a.sev] - order[b.sev]);
+  return { score: Math.max(5, Math.min(100, 100 - pen)), recs: R };
+}
+const recBtn = ([label, a, arg]) => `<button class="btn sm ${a === 'nav' ? '' : 'primary'}" data-act="${a}" data-arg="${esc(arg || '')}">${esc(label)}</button>`;
+
+// ------------------------------------------------------------------ pages
+function ring(score) {
+  const r = 34, c = 2 * Math.PI * r, col = score >= 80 ? 'var(--good)' : score >= 60 ? 'var(--warn)' : 'var(--bad)';
+  return `<svg width="86" height="86" viewBox="0 0 86 86"><circle cx="43" cy="43" r="${r}" fill="none" stroke="var(--panel2)" stroke-width="9"/>
+  <circle cx="43" cy="43" r="${r}" fill="none" stroke="${col}" stroke-width="9" stroke-linecap="round" stroke-dasharray="${c * score / 100} ${c}" transform="rotate(-90 43 43)"/>
+  <text x="43" y="49" text-anchor="middle" font-size="22" font-weight="700" fill="var(--text)">${score}</text></svg>`;
+}
+function spark(vals, col) {
+  if (!vals.length) return '<svg height="34"></svg>';
+  const w = 220, h = 34, n = Math.max(vals.length - 1, 1);
+  const pts = vals.map((v, i) => `${(i / n * w).toFixed(1)},${(h - 2 - v / 100 * (h - 4)).toFixed(1)}`).join(' ');
+  return `<svg width="100%" height="${h}" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none"><polyline points="0,${h} ${pts} ${w},${h}" fill="${col}" fill-opacity=".12" stroke="none"/><polyline points="${pts}" fill="none" stroke="${col}" stroke-width="1.8" vector-effect="non-scaling-stroke"/></svg>`;
+}
+function pageDash() {
+  const o = S.ov; if (!o) return loading('Reading your system…');
+  let score = 100, recs = [];
+  try { ({ score, recs } = computeRecs()); } catch (e) { console.error(e); }
+  const label = score >= 80 ? 'In good shape' : score >= 60 ? 'Could be better' : 'Needs attention';
+  const issues = recs.filter(r => r.sev === 'bad' || r.sev === 'warn').length;
+  const bat = o.battery && o.battery.full && o.battery.design ? `${Math.round(100 * o.battery.full / o.battery.design)}% of original (${o.battery.charge}% charged)` : (o.battery ? `${o.battery.charge}% charged` : 'No battery');
+  return `<div class="ph"><h1>Dashboard</h1><div class="sub">${esc(o.model)} · ${esc(o.os)}</div><button class="btn" data-act="refreshAll">↻ Rescan everything</button></div>
+  <div class="grid g4">
+    <div class="card score">${ring(score)}<div><div class="big">${label}</div><div class="muted">${issues ? `${issues} thing${issues > 1 ? 's' : ''} to fix` : 'Nothing urgent'}</div><div class="dim small" style="margin-top:4px">${S.defs && S.measuring.size ? 'still measuring storage…' : ''}</div></div></div>
+    <div class="card"><div class="kpi-h">CPU now</div><div class="kpi" id="cpuK">—</div><div id="cpuS"></div></div>
+    <div class="card"><div class="kpi-h">Memory in use</div><div class="kpi" id="memK">—</div><div id="memS"></div></div>
+    <div class="card"><div class="kpi-h">Since last restart</div><div class="kpi" id="upK">${dur(o.uptimeSec)}</div><div class="muted small">${o.uptimeSec > 3 * 86400 ? 'A restart is overdue' : 'Fine'}</div></div>
+  </div>
+  <div class="grid g2">
+    <div class="card"><h3>What to improve</h3><div class="recs">${recs.map(r => `<div class="rec"><span class="dot ${r.sev}"></span><div><b>${esc(r.title)}</b><span class="muted">${esc(r.detail)}</span>${r.actions.length ? `<div class="acts">${r.actions.map(recBtn).join('')}</div>` : ''}</div></div>`).join('')}</div></div>
+    <div>
+      <div class="card" style="margin-bottom:16px"><h3>Drives</h3>${o.volumes.map(v => { const p = pct(v.size - v.free, v.size); return `<div class="vol"><div class="top"><b>${esc(v.letter)}: ${esc(v.label || '')}</b><span class="muted">${fmt(v.free)} free of ${fmt(v.size)}</span></div><div class="bar"><i style="width:${p}%;background:${color(p)}"></i></div></div>`; }).join('')}
+        ${o.disks.map(d => `<div class="small muted">${esc(d.name)} · ${esc(d.media)} · ${fmt(d.size)} · <span class="chip ${d.health === 'Healthy' ? 'good' : 'bad'}">${esc(d.health)}</span></div>`).join('')}
+        <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">${o.volumes.map(v => `<button class="btn sm" data-act="scanPath" data-arg="${esc(v.letter)}:\\">Explore ${esc(v.letter)}:</button>`).join('')}</div>
+      </div>
+      <div class="card"><h3>This laptop</h3><div class="info-grid">
+        <div>Model</div><div>${esc(o.model)}</div>
+        <div>Processor</div><div>${esc(o.cpu)} (${o.cores} cores / ${o.threads} threads)</div>
+        <div>Memory</div><div>${fmt(o.ramTotal)} — ${o.memModules.map(m => `${fmt(m.cap)} @ ${m.speed} MHz`).join(' + ') || '?'}</div>
+        <div>Page file</div><div>${o.pagefile.map(p => `${esc(p.name)} · ${p.allocMB} MB (peak used ${p.peakMB} MB)`).join('<br>') || 'Managed by Windows'}</div>
+        <div>Power plan</div><div>${esc(o.powerPlan)}</div>
+        <div>Battery health</div><div>${esc(bat)}</div>
+        <div>Windows</div><div>${esc(o.os)} (build ${esc(o.build)})</div>
+        <div>Running as</div><div>${o.admin ? '<span class="chip good">Administrator</span>' : '<span class="chip">Standard user</span>'}</div>
+      </div></div>
+    </div>
+  </div>`;
+}
+function updateLive() {
+  if (!S.live || S.page !== 'dash') return;
+  const h = S.live.history, last = h[h.length - 1];
+  const used = S.live.memTotal - S.live.memFree;
+  if ($('#cpuK') && last) { $('#cpuK').textContent = last.cpu + '%'; $('#cpuS').innerHTML = spark(h.map(x => x.cpu), 'var(--accent)'); }
+  if ($('#memK')) { const p = pct(used, S.live.memTotal); $('#memK').innerHTML = `${fmt(used)} <small>/ ${fmt(S.live.memTotal)} · ${p}%</small>`; $('#memS').innerHTML = spark(h.map(x => x.mem), p >= 85 ? 'var(--bad)' : p >= 70 ? 'var(--warn)' : 'var(--good)'); }
+  if ($('#upK')) $('#upK').textContent = dur(S.live.uptimeSec);
+}
+
+const FLAG = { leftover: ['bad', 'Leftover'], heavy: ['warn', 'Heavy'], dev: ['info', 'Dev tool'], helper: ['', 'Background helper'], system: ['', 'Windows'], app: ['', 'App'], busy: ['good', 'Working'] };
+function pageProcs() {
+  return `<div class="ph"><h1>Memory &amp; apps</h1><div class="sub">Everything running right now, grouped by program. Ending a process is like closing it from Task Manager — unsaved work in it is lost.</div></div>
+  <div class="toolbar"><input type="text" placeholder="Filter by name…" data-input="q" value="${esc(S.q)}">
+  <label class="chk"><input type="checkbox" data-change="autoProc" ${S.autoProc ? 'checked' : ''}> Auto-refresh every 5 s</label>
+  <button class="btn" data-act="loadProcs">↻ Refresh</button><button class="btn ghost" data-act="open" data-arg="taskmgr">Open Task Manager</button></div>
+  <div id="procWrap">${procsInner()}</div>`;
+}
+function procsInner() {
+  const P = S.procs; if (!P) return loading('Listing processes…');
+  const left = P.groups.filter(g => g.flag === 'leftover');
+  const lt = left.reduce((s, g) => s + g.ws, 0);
+  const used = P.total - P.free;
+  const q = S.q.toLowerCase();
+  const rows = P.groups.filter(g => !q || g.name.toLowerCase().includes(q) || (g.note || '').toLowerCase().includes(q)).slice(0, 150);
+  const maxWs = P.groups[0] ? P.groups[0].ws : 1;
+  return `${left.length ? `<div class="banner bad"><div class="grow"><b>${fmt(lt)} is held by leftover processes</b><div class="muted small">${left.map(g => `${esc(g.name)} ×${g.count} (${fmt(g.ws)})`).join(' · ')}</div></div><button class="btn danger" data-act="killLeftovers">End all leftovers</button></div>` : ''}
+  <div class="card" style="padding:0"><table><thead><tr><th>Program</th><th class="num">Copies</th><th class="num">Memory</th><th class="num">CPU now</th><th>Type</th><th></th></tr></thead><tbody>
+  ${rows.map(g => {
+    const [fc, fl] = FLAG[g.flag] || ['', ''];
+    const open = S.expanded.has(g.name);
+    const killable = !g.protected && g.procs.some(p => !p.self);
+    let h = `<tr class="click" data-act="toggleProc" data-arg="${esc(g.name)}"><td><b>${open ? '▾' : '▸'} ${esc(g.name)}</b>${g.note ? `<div class="muted small">${esc(g.note)}</div>` : ''}</td>
+      <td class="num">${g.count}</td><td class="num">${fmt(g.ws)}<div class="minibar"><i style="width:${Math.max(1, 100 * g.ws / maxWs)}%"></i></div></td>
+      <td class="num">${g.cpuPct == null ? '—' : g.cpuPct.toFixed(1) + '%'}</td><td>${fl ? `<span class="chip ${fc}">${fl}</span>` : ''}</td>
+      <td class="num">${killable ? `<button class="btn sm ${g.flag === 'leftover' ? 'danger' : ''}" data-act="endGroup" data-arg="${esc(g.name)}">End${g.count > 1 ? ' all' : ''}</button>` : '<span class="dim small">protected</span>'}</td></tr>`;
+    if (open) h += g.procs.map(p => `<tr class="sub"><td colspan="2" class="mono">PID ${p.id}${p.self ? ' (Laptop Doctor)' : ''}${p.title ? ' · ' + esc(p.title) : ''}<div class="dim path">${esc(p.path || '')}</div></td><td class="num">${fmt(p.ws)}</td><td class="num">${p.cpuPct == null ? '—' : p.cpuPct.toFixed(1) + '%'}</td><td class="dim">${p.start ? 'started ' + ago(Date.parse(p.start)) : ''}</td><td class="num">${killable && !p.self ? `<button class="btn sm" data-act="endPid" data-arg="${p.id}">End</button>` : ''}</td></tr>`).join('');
+    return h;
+  }).join('')}</tbody></table></div>
+  <p class="dim small">Total in use: ${fmt(used)} of ${fmt(P.total)}. “Memory” is each program’s working set (what Task Manager shows).</p>`;
+}
+
+const ADV = { disable: ['warn', 'Not needed at startup'], keep: ['good', 'Keep'], review: ['', 'Your call'], manual: ['warn', 'Can be Manual'] };
+function pageStartup() {
+  const st = S.startup;
+  if (!st) return `<div class="ph"><h1>Startup &amp; services</h1></div>` + loading('Reading startup entries…');
+  const rec = st.items.filter(i => i.enabled && i.advice === 'disable');
+  return `<div class="ph"><h1>Startup &amp; services</h1><div class="sub">Programs that launch when you sign in. Turning one off doesn’t uninstall it — you can still open it yourself, and turn it back on here anytime.</div>
+    <button class="btn ghost" data-act="open" data-arg="startupapps">Windows startup settings</button><button class="btn" data-act="loadStartup">↻ Refresh</button></div>
+  ${rec.length ? `<div class="banner warn"><div class="grow"><b>${rec.length} app${rec.length > 1 ? 's' : ''} don’t need to start with Windows</b><div class="muted small">${rec.map(i => esc(i.name)).join(' · ')}</div></div><button class="btn primary" data-act="disableRecommended">Turn them off</button></div>` : ''}
+  <div class="card" style="padding:0;margin-bottom:22px"><table><thead><tr><th>On</th><th>App</th><th>Advice</th><th>Scope</th></tr></thead><tbody>
+  ${st.items.map((i, k) => { const [c, l] = ADV[i.advice]; return `<tr><td><label class="switch"><input type="checkbox" data-change="startupToggle" data-i="${k}" ${i.enabled ? 'checked' : ''}><span></span></label></td>
+    <td><b>${esc(i.name)}</b><div class="mono dim path">${esc(i.command)}</div></td><td><span class="chip ${c}">${l}</span><div class="muted small" style="margin-top:4px">${esc(i.note)}</div></td>
+    <td class="small muted">${i.scope === 'machine' ? 'All users <span class="chip">admin</span>' : 'Just you'}</td></tr>`; }).join('') || '<tr><td colspan="4" class="empty">No startup entries found</td></tr>'}
+  </tbody></table></div>
+  <h2 style="font-size:16px;margin:0 0 6px">Third-party background services</h2>
+  <p class="muted" style="margin:0 0 12px">These run all the time, even with no window open. “Manual” means Windows starts them only when something needs them. Needs admin.</p>
+  <div class="card" style="padding:0"><table><thead><tr><th>Service</th><th>State</th><th>Advice</th><th></th></tr></thead><tbody>
+  ${st.services.map((s, k) => { const [c, l] = ADV[s.advice]; return `<tr><td><b>${esc(s.display)}</b><div class="mono dim">${esc(s.name)}</div></td><td class="small">${esc(s.state)} · ${esc(s.mode)}</td>
+   <td><span class="chip ${c}">${l}</span><div class="muted small" style="margin-top:4px">${esc(s.note)}</div></td>
+   <td class="num">${s.mode === 'Auto' && s.advice !== 'keep' ? `<button class="btn sm" data-act="svcManual" data-arg="${k}">Set to Manual</button>` : ''}</td></tr>`; }).join('') || '<tr><td colspan="4" class="empty">None</td></tr>'}
+  </tbody></table></div>`;
+}
+
+const CAT = { safe: ['good', 'Safe to clean'], rebuild: ['info', 'Rebuilds automatically'], review: ['warn', 'Review first'], info: ['', 'Info'] };
+const ITEM_BTN = { delete: ['Delete', 'danger'], snapshots: ['Clear snapshots', ''], open: ['Open', 'ghost'] };
+function pageClean() {
+  if (!S.defs) return `<div class="ph"><h1>Cleanup</h1></div>` + loading('Preparing…');
+  const ss = storageSums();
+  const groups = {};
+  for (const d of S.defs) (groups[d.group] = groups[d.group] || []).push(d);
+  const safeBtns = S.defs.filter(d => d.cat === 'safe' && d.action && ['clean', 'emptyRecycle'].includes(d.action.type) && !d.admin && (S.tm[d.id] || {}).reclaim > 0);
+  return `<div class="ph"><h1>Cleanup</h1><div class="sub">Where your space goes and what can go. Nothing is removed until you press a button and confirm.</div><button class="btn" data-act="measureAll">↻ Re-measure</button></div>
+  <div class="sum">
+    <div class="card"><div class="kpi-h">Safe to clean</div><div class="kpi" style="color:var(--good)">${fmt(ss.safe)}</div><div class="muted small">Junk, Recycle Bin, browser caches</div></div>
+    <div class="card"><div class="kpi-h">Rebuilds itself</div><div class="kpi" style="color:var(--info)">${fmt(ss.rebuild)}</div><div class="muted small">Developer caches — re-downloaded when needed</div></div>
+    <div class="card"><div class="kpi-h">Worth reviewing</div><div class="kpi" style="color:var(--warn)">${fmt(ss.review)}</div><div class="muted small">Old versions, unused images, hibernation</div></div>
+    <div class="card" style="display:flex;flex-direction:column;justify-content:center;gap:8px">${safeBtns.length ? `<button class="btn primary" data-act="cleanAllSafe">Clean all safe items</button><div class="muted small">${safeBtns.length} items, skips anything needing admin</div>` : `<div class="muted">${S.measuring.size ? '<span class="spin"></span> measuring…' : 'No safe junk left 🎉'}</div>`}</div>
+  </div>
+  ${Object.entries(groups).map(([g, list]) => `<div class="tgroup"><h2>${esc(g)}</h2>${list.map(tRow).join('')}</div>`).join('')}
+  <p class="dim small">Your personal folders (Photos, Documents, projects) are never touched here — use Disk explorer to look at them yourself.</p>`;
+}
+function tRow(d) {
+  const m = S.tm[d.id], [cc, cl] = CAT[d.cat];
+  const measuring = S.measuring.has(d.id);
+  const a = d.action;
+  let btn = '';
+  if (a && m && (m.size > 0 || a.type === 'open')) btn = `<button class="btn sm ${a.type === 'clean' || a.type === 'emptyRecycle' ? 'primary' : ''}" data-act="targetAction" data-arg="${d.id}">${esc(a.label)}</button>`;
+  const items = m && m.items && m.items.length ? `<div class="items"><table><tbody>${m.items.slice().sort((x, y) => y.size - x.size).map(it => `<tr><td style="width:38%"><b>${esc(it.name)}</b>${it.old ? ' <span class="chip warn">can go</span>' : ''}</td><td class="muted">${esc(it.note)}</td><td class="num">${fmt(it.size)}</td>
+     <td class="num" style="white-space:nowrap">${it.actions.map(x => `<button class="btn sm ${ITEM_BTN[x][1]}" data-act="itemAct" data-id="${d.id}" data-mode="${x}" data-path="${esc(it.path)}">${ITEM_BTN[x][0]}</button>`).join(' ')}</td></tr>`).join('')}</tbody></table></div>` : '';
+  return `<div class="trow"><div><div class="tname">${esc(d.name)} <span class="chip ${cc}">${cl}</span>${d.admin ? ' <span class="chip">needs admin</span>' : ''}</div><div class="muted small">${esc(d.why)}</div></div>
+   <div class="tsize">${measuring ? '<span class="spin"></span>' : m ? (m.size ? fmt(m.size) : '<span class="dim" style="font-size:13px">empty</span>') : '—'}</div>
+   <div class="tact">${btn}<button class="btn sm ghost" title="Measure again" data-act="measure" data-arg="${d.id}">↻</button></div>${items}</div>`;
+}
+
+function pageExplore() {
+  const vols = S.ov ? S.ov.volumes : [];
+  const home = S.ov ? '' : '';
+  const sc = S.scan;
+  let body = '';
+  if (sc && (sc.state === 'scanning' || sc.state === 'hashing')) {
+    const hp = sc.hashTotal ? Math.min(99, Math.round(100 * sc.hashBytes / sc.hashTotal)) : 0;
+    body = `<div class="card"><div style="display:flex;gap:12px;align-items:center"><span class="spin"></span><b>${sc.state === 'hashing' ? `Comparing possible duplicates… ${hp}%` : 'Scanning…'}</b><span class="muted">${sc.files.toLocaleString()} files · ${fmt(sc.bytes)} · ${Math.round(sc.elapsed)} s</span><span style="flex:1"></span><button class="btn sm" data-act="scanCancel">Stop</button></div>
+      <div class="dim small mono path" style="margin-top:10px">${esc(sc.current)}</div></div>`;
+  } else if (sc && sc.state === 'error') body = `<div class="banner bad">${esc(sc.error)}</div>`;
+  else if (sc && sc.state === 'cancelled') body = `<div class="banner info">Scan stopped.</div>`;
+  else if (sc && S.scanRes && S.scanView) body = exploreResults();
+  else body = `<div class="card empty">Pick a drive or folder above and press <b>Scan</b>. You’ll see which folders take the most space, the biggest and oldest files, a breakdown by file type, and (optionally) duplicate files.<br><br>Files you remove from here go to the <b>Recycle Bin</b>, so you can restore them.</div>`;
+  return `<div class="ph"><h1>Disk explorer</h1><div class="sub">See exactly what fills your drives.</div></div>
+  <div class="toolbar"><input type="text" id="scanPath" data-input="scanPath" value="${esc(S.scanPath)}" placeholder="Folder to scan, e.g. D:\\Photos" style="min-width:340px">
+   ${vols.map(v => `<button class="btn sm" data-act="scanPath" data-arg="${esc(v.letter)}:\\">${esc(v.letter)}:</button>`).join('')}
+   <button class="btn sm" data-act="scanPath" data-arg="~Downloads">Downloads</button><button class="btn sm" data-act="scanPath" data-arg="~">My user folder</button>
+   <label class="chk"><input type="checkbox" data-change="dupes" ${S.dupes ? 'checked' : ''}> Also find duplicate files (slower)</label>
+   <button class="btn primary" data-act="scanStart">Scan</button></div>${body}`;
+}
+function exploreResults() {
+  const v = S.scanView, r = S.scanRes, st = r.status;
+  const crumbs = [{ name: st.root, path: st.root }];
+  { let acc = st.root; for (const s of v.path.slice(st.root.length).split('\\').filter(Boolean)) { acc = acc.endsWith('\\') ? acc + s : acc + '\\' + s; crumbs.push({ name: s, path: acc }); } }
+  const parts = crumbs.map((c, i) => i === crumbs.length - 1 ? `<b>${esc(c.name)}</b>` : `<a data-act="view" data-arg="${esc(c.path)}">${esc(c.name)}</a>`);
+  const max = Math.max(v.filesHere, ...(v.children.map(c => c.size)), 1);
+  const tabs = [['folders', 'Folders'], ['largest', `Largest files (${r.largest.length})`], ['old', `Big & untouched 1y+ (${r.old.length})`], ['types', 'By file type']];
+  if (st.dupes) tabs.push(['dupes', `Duplicates (${r.dupes.length})`]);
+  let content = '';
+  if (S.scanTab === 'folders') {
+    content = `<div class="crumbs">${parts.join('<span class="dim">\\</span>')} <span class="muted">· ${fmt(v.total)}</span>${v.parent ? ` <button class="btn sm ghost" data-act="view" data-arg="${esc(v.parent)}">⬑ Up</button>` : ''} <button class="btn sm ghost" data-act="reveal" data-arg="${esc(v.path)}" data-folder="1">Open in Explorer</button></div>
+    ${[...v.children, ...(v.filesHere ? [{ here: true, size: v.filesHere }] : [])].sort((a, b) => b.size - a.size).map(c => c.here
+      ? `<div class="fbar" data-act="scanTab" data-arg="largest" title="See them under “Largest files”"><div class="muted">📄 Files directly in this folder</div><div class="bar"><i style="width:${(100 * c.size / max).toFixed(1)}%;background:var(--dim)"></i></div><div class="num muted">${fmt(c.size)}</div></div>`
+      : `<div class="fbar" data-act="view" data-arg="${esc(c.path)}"><div>📁 ${esc(c.name)}</div><div class="bar"><i style="width:${(100 * c.size / max).toFixed(1)}%;background:${c.size > 10 * 2 ** 30 ? 'var(--warn)' : 'var(--accent)'}"></i></div><div class="num muted">${fmt(c.size)}</div></div>`).join('')}
+    ${v.more ? `<div class="dim small">…and ${v.more} smaller folders</div>` : ''}${!v.children.length && !v.filesHere ? '<div class="empty">Empty</div>' : ''}`;
+  } else if (S.scanTab === 'largest' || S.scanTab === 'old') content = fileTable(S.scanTab === 'largest' ? r.largest : r.old);
+  else if (S.scanTab === 'types') { const t = Object.entries(r.types).sort((a, b) => b[1] - a[1]); const tm = t[0] ? t[0][1] : 1;
+    content = t.map(([k, s]) => `<div class="fbar" style="cursor:default"><div>${esc(k)}</div><div class="bar"><i style="width:${(100 * s / tm).toFixed(1)}%"></i></div><div class="num muted">${fmt(s)}</div></div>`).join(''); }
+  else if (S.scanTab === 'dupes') {
+    const wasted = r.dupes.reduce((s, g) => s + g.wasted, 0);
+    content = r.dupes.length ? `<div class="banner info"><div class="grow"><b>${fmt(wasted)} is taken by duplicate copies</b><div class="muted small">Files are identical byte-for-byte. The oldest copy in each group is left unticked — tick the extra copies and send them to the Recycle Bin.</div></div><button class="btn" data-act="selectDupes">Tick all extra copies</button></div>
+     ${r.dupes.map(g => `<div class="card" style="padding:10px 14px;margin-bottom:8px"><div class="small muted" style="margin-bottom:6px">${g.files.length} copies × ${fmt(g.size)} — ${fmt(g.wasted)} wasted</div>${fileTable(g.files.map(f => Object.assign({ size: g.size }, f)), true)}</div>`).join('')}` : '<div class="empty">No duplicate files found.</div>';
+  }
+  const selSize = [...S.sel].reduce((s, p) => s + (S.sizeOf[p] || 0), 0);
+  return `<div class="card"><div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap"><b>${esc(st.root)}</b><span class="muted">${fmt(st.bytes)} in ${st.files.toLocaleString()} files · scanned in ${Math.round(st.elapsed)} s${st.errors ? ` · ${st.errors} items not readable (protected)` : ''}</span><span style="flex:1"></span>
+    ${S.sel.size ? `<button class="btn danger" data-act="recycleSelected">Send ${S.sel.size} selected (${fmt(selSize)}) to Recycle Bin</button><button class="btn ghost sm" data-act="clearSel">Clear selection</button>` : ''}</div>
+    <div class="tabs">${tabs.map(([k, l]) => `<button class="tab ${S.scanTab === k ? 'on' : ''}" data-act="scanTab" data-arg="${k}">${l}</button>`).join('')}</div>${content}</div>`;
+}
+function fileTable(list, compact) {
+  if (!list.length) return '<div class="empty">Nothing here.</div>';
+  return `<table>${compact ? '' : '<thead><tr><th></th><th>File</th><th class="num">Size</th><th>Last changed</th><th></th></tr></thead>'}<tbody>${list.map(f => { S.sizeOf[f.path] = f.size; return `<tr><td style="width:28px"><input type="checkbox" data-change="sel" data-path="${esc(f.path)}" ${S.sel.has(f.path) ? 'checked' : ''}></td>
+   <td><b>${esc(base(f.path))}</b><div class="dim small path">${esc(dirOf(f.path))}</div></td><td class="num">${fmt(f.size)}</td><td class="muted small">${ago(f.mtime)}</td>
+   <td class="num" style="white-space:nowrap"><button class="btn sm ghost" data-act="reveal" data-arg="${esc(f.path)}">Show</button> <button class="btn sm" data-act="recycleOne" data-arg="${esc(f.path)}">Recycle</button></td></tr>`; }).join('')}</tbody></table>`;
+}
+
+function pageTune() {
+  const t = S.tune, o = S.ov;
+  if (!t || !o) return `<div class="ph"><h1>Speed tune-up</h1></div>` + loading('Checking settings…');
+  const adminBtn = (label, a, arg = '') => t.admin ? `<button class="btn primary" data-act="${a}" data-arg="${esc(arg)}">${label}</button>` : `<button class="btn" data-act="elevate">Restart as admin to use</button>`;
+  const missing = t.suggested.filter(s => s.excluded === false);
+  const gb = o.ramTotal / 2 ** 30, maxGB = o.maxMemKB ? Math.round(o.maxMemKB / 2 ** 20) : null;
+  const disk = o.disks[0];
+  const cards = [
+    { h: 'Restart regularly', chip: t.uptimeSec > 3 * 86400 ? ['warn', `up ${dur(t.uptimeSec)}`] : ['good', `up ${dur(t.uptimeSec)}`],
+      p: 'Restarting once every day or two clears stuck background jobs, memory leaks and half-installed updates. Use Start → Power → Restart (not Shut down — Fast Startup keeps the old session).', a: '' },
+    { h: 'Antivirus exclusions for Android builds', chip: !t.exclusionsKnown ? ['', 'needs admin to check'] : missing.length ? ['warn', `${missing.length} missing`] : ['good', 'done'],
+      p: `Defender scans every file Gradle writes, which can slow builds a lot. Excluding these developer folders is what Google recommends:<br><span class="mono">${t.suggested.map(s => `${s.excluded ? '✓' : '•'} ${esc(s.path)}`).join('<br>')}</span>`,
+      a: t.suggested.length && (!t.exclusionsKnown || missing.length) ? adminBtn('Add exclusions', 'defenderAdd') : '' },
+    { h: 'Power mode', chip: ['', esc(t.powerPlan)], p: 'When plugged in, set <b>Settings → System → Power → Power mode</b> to <b>Best performance</b>. On battery, Balanced is fine.', a: `<button class="btn" data-act="open" data-arg="power">Open power settings</button>` },
+    { h: 'Chrome Memory Saver', chip: ['', 'Chrome'], p: 'Puts tabs you haven’t looked at to sleep and gives their memory back. In Chrome: Settings → Performance → Memory Saver → On. Also remove extensions you don’t use.', a: `<button class="btn" data-act="open" data-arg="chromePerf">Open Chrome performance settings</button>` },
+    { h: 'Lighter visual effects', chip: ['', 'optional'], p: 'On an older GPU, turning off animations and shadows makes windows feel snappier. In the window that opens choose “Adjust for best performance”, then tick “Smooth edges of screen fonts” and “Show thumbnails”.', a: `<button class="btn" data-act="open" data-arg="perf">Open performance options</button>` },
+    { h: 'Storage Sense', chip: ['', 'automatic'], p: 'Let Windows empty the Recycle Bin and temp files automatically every month, and clean up Windows Update leftovers.', a: `<button class="btn" data-act="open" data-arg="storagesense">Open Storage Sense</button>` },
+    { h: 'Hibernation file', chip: t.hiberfil ? ['info', fmt(t.hiberfil)] : ['good', 'off'], p: 'Hibernation reserves disk space on C:. If you only use Sleep, turning it off gives that space back (it also disables Fast Startup).', a: t.hiberfil ? adminBtn('Turn off hibernation', 'hiberOff') : '' },
+    { h: 'SSD TRIM', chip: ['', 'maintenance'], p: 'Tells the SSD which blocks are free so it stays fast. Windows does this weekly; running it now after a big cleanup helps.', a: adminBtn('Run TRIM on all drives', 'retrim') },
+    { h: 'Keep it cool', chip: ['', 'hardware'], p: 'Thin laptops slow themselves down when they get hot. Use it on a hard surface, keep the vents clear, and if the fans are loud even when idle, a cleaning plus new thermal paste helps a lot.', a: '' },
+    { h: 'Upgrade options', chip: ['info', 'hardware'], p: `<b>RAM:</b> ${fmt(o.ramTotal)} in ${o.memModules.length} module(s) (${o.memModules.map(m => fmt(m.cap)).join(' + ')})${maxGB ? `, the board reports up to ${maxGB} GB` : ''}. ${gb < 17 ? 'Going to 32 GB is the single biggest speed-up for Android Studio + emulator + Chrome.' : ''}<br><b>SSD:</b> ${disk ? `${esc(disk.name)} — ${fmt(disk.size)}` : '?'}. ${disk && disk.size < 600e9 ? 'A 1–2 TB NVMe drive fixes the space problem for good — the old drive can be cloned so nothing is lost.' : ''}`, a: '' },
+  ];
+  return `<div class="ph"><h1>Speed tune-up</h1><div class="sub">Settings that make the laptop faster. Each one explains what it changes.</div>${t.admin ? '<span class="chip good">Running as administrator</span>' : '<button class="btn" data-act="elevate">Restart as admin</button>'}</div>
+   <div class="grid g3">${cards.map(c => `<div class="card tune"><h4>${c.h} <span class="chip ${c.chip[0]}">${c.chip[1]}</span></h4><p>${c.p}</p>${c.a ? `<div class="acts">${c.a}</div>` : ''}</div>`).join('')}</div>`;
+}
+
+const KIND = { cache: ['info', 'Cache'], leftover: ['warn', 'Leftover'], orphan: ['', 'Unclaimed folder'] };
+const ymd = s => /^\d{8}$/.test(s || '') ? `${s.slice(0, 4)}-${s.slice(4, 6)}-${s.slice(6)}` : '—';
+function pageApps() {
+  const A = S.apps, L = S.left;
+  const head = `<div class="ph"><h1>Apps &amp; leftovers</h1><div class="sub">Remove apps you don’t use with their own uninstaller, then clean up the folders they leave behind.</div>
+    <button class="btn ghost" data-act="open" data-arg="apps">Windows Installed apps</button><button class="btn" data-act="loadApps" data-arg="1">↻ Rescan</button></div>`;
+  let left;
+  if (!L) left = loading('Looking for leftovers of removed apps…');
+  else if (!L.length) left = '<div class="card empty">No leftovers found 🎉</div>';
+  else {
+    const tot = L.reduce((s, x) => s + x.size, 0);
+    left = `<div class="banner warn"><div class="grow"><b>${fmt(tot)} in leftovers and app caches</b><div class="muted small">Leftovers go to the Recycle Bin (restorable). Caches are deleted — the app rebuilds them if you use it again. Very large folders may be too big for the Recycle Bin, in which case Windows deletes them directly.</div></div></div>
+    <div class="card" style="padding:0;margin-bottom:24px"><table><thead><tr><th>From</th><th>Folder</th><th class="num">Size</th><th>Last changed</th><th></th></tr></thead><tbody>
+    ${L.map(x => { const [c, l] = KIND[x.kind]; return `<tr><td style="width:170px"><b>${esc(x.app)}</b><br><span class="chip ${c}">${l}</span></td>
+      <td><span class="mono path">${esc(x.path)}</span><div class="muted small" style="margin-top:3px">${esc(x.note)}</div></td><td class="num">${fmt(x.size)}</td><td class="muted small">${ago(x.newest)}</td>
+      <td class="num" style="white-space:nowrap"><button class="btn sm ghost" data-act="reveal" data-arg="${esc(x.path)}" data-folder="1">Open</button>
+      ${x.size ? `<button class="btn sm ${x.kind === 'cache' ? 'primary' : 'danger'}" data-act="leftoverRemove" data-arg="${esc(x.path)}">${x.kind === 'cache' ? 'Delete cache' : 'Recycle'}</button>` : ''}</td></tr>`; }).join('')}
+    </tbody></table></div>`;
+  }
+  if (!A) return head + `<h2 style="font-size:16px">Leftovers</h2>` + left + loading('Reading installed apps…');
+  const q = (S.appq || '').toLowerCase();
+  const apps = A.apps.filter(a => !q || (a.name + ' ' + a.publisher).toLowerCase().includes(q));
+  const sorted = S.appSort === 'name' ? apps.slice().sort((a, b) => a.name.localeCompare(b.name)) : S.appSort === 'used' ? apps.slice().sort((a, b) => (a.lastUsed || 0) - (b.lastUsed || 0)) : apps;
+  const maxSz = Math.max(1, ...A.apps.map(a => a.size));
+  return head + `<h2 style="font-size:16px;margin:0 0 10px">Leftovers &amp; app caches</h2>${left}
+  <h2 style="font-size:16px;margin:0 0 6px">Installed apps (${A.apps.length})</h2>
+  <p class="muted" style="margin:0 0 12px">“Uninstall” opens the app’s own uninstaller — Windows may ask for permission and the uninstaller window can open behind this browser. Afterwards press <b>Rescan</b> to catch what it left behind.
+  ${A.admin ? '' : ' <b>Restart as admin</b> to also see when each app was last used.'}</p>
+  <div class="toolbar"><input type="text" placeholder="Filter apps…" data-input="appq" value="${esc(S.appq || '')}">
+   <span class="muted small">Sort:</span>${[['size', 'Size'], ['name', 'Name'], ...(A.admin ? [['used', 'Least used']] : [])].map(([k, l]) => `<button class="btn sm ${(S.appSort || 'size') === k ? 'primary' : ''}" data-act="appSort" data-arg="${k}">${l}</button>`).join('')}</div>
+  <div class="card" style="padding:0;margin-bottom:24px"><table><thead><tr><th>App</th><th class="num">Size</th><th>Installed</th>${A.admin ? '<th>Last used</th>' : ''}<th></th></tr></thead><tbody id="appBody">
+  ${sorted.map(a => `<tr><td><b>${esc(a.name)}</b><div class="muted small">${esc(a.publisher || '')}${a.version ? ' · ' + esc(a.version) : ''}${a.scope === 'user' ? ' · just you' : ''}</div></td>
+    <td class="num">${a.size ? fmt(a.size) : '—'}<div class="minibar"><i style="width:${(100 * a.size / maxSz).toFixed(1)}%"></i></div></td><td class="muted small">${ymd(a.installDate)}</td>
+    ${A.admin ? `<td class="small ${a.lastUsed ? 'muted' : ''}">${a.lastUsed ? ago(a.lastUsed) : '<span class="chip warn">no recent use</span>'}</td>` : ''}
+    <td class="num">${a.canUninstall ? `<button class="btn sm" data-act="uninstall" data-arg="${a.id}">Uninstall</button>` : ''}</td></tr>`).join('')}
+  </tbody></table></div>
+  ${A.wsl.length ? `<h2 style="font-size:16px;margin:0 0 6px">Linux (WSL) installations</h2><p class="muted" style="margin:0 0 12px">Each one is a virtual disk that only grows. Deleting one erases every file inside that Linux system.</p>
+  <div class="card" style="padding:0"><table><tbody>${A.wsl.map(d => `<tr><td><b>${esc(d.name)}</b><div class="mono dim path">${esc(d.base)}</div></td><td class="num">${fmt(d.size)}</td>
+   <td class="num"><button class="btn sm danger" data-act="wslUnregister" data-arg="${esc(d.name)}">Delete…</button></td></tr>`).join('')}</tbody></table></div>` : ''}`;
+}
+
+const DSTAT = { wu: ['info', 'Update on Windows Update'], old: ['warn', '3+ years old'], aging: ['', '2+ years old'], ok: ['good', 'OK'] };
+function pageUpdates() {
+  const U = S.updApps, D = S.drv;
+  const head = `<div class="ph"><h1>Updates &amp; drivers</h1><div class="sub">What’s out of date, where the right version for <b>this</b> laptop comes from, and one-click app updates through Microsoft’s package manager (winget).</div>
+    <button class="btn ghost" data-act="open" data-arg="windowsUpdate">Windows Update</button><button class="btn" data-act="loadUpdates" data-arg="1">↻ Check again</button></div>`;
+  if (D && D.error) {
+    const old = /not found/i.test(D.error);
+    return head + `<div class="banner bad"><div class="grow"><b>${old ? 'Laptop Doctor needs a restart to use this page' : 'Couldn’t read drivers'}</b><div class="muted small">${old ? 'The Laptop Doctor window that is running was started before this feature was added. Close its black window, then double-click “Start Laptop Doctor.cmd” again.' : esc(D.error)}</div></div>${old ? '' : '<button class="btn" data-act="loadUpdates" data-arg="1">Try again</button>'}</div>`;
+  }
+  const sec = U ? U.items.filter(i => i.security).length : null;
+  const drvN = D ? D.drivers.filter(d => d.status === 'wu' || d.status === 'old').length : null;
+  const cards = `<div class="sum">
+    <div class="card"><div class="kpi-h">Unsupported software</div><div class="kpi" style="color:var(--bad)">${U ? U.eol.length : '<span class="spin"></span>'}</div><div class="muted small">No more security fixes</div></div>
+    <div class="card"><div class="kpi-h">Security-relevant updates</div><div class="kpi" style="color:var(--warn)">${U ? sec : '<span class="spin"></span>'}</div><div class="muted small">Tools that open files or network connections</div></div>
+    <div class="card"><div class="kpi-h">All app updates</div><div class="kpi">${U ? U.items.length : '<span class="spin"></span>'}</div><div class="muted small">Available through winget</div></div>
+    <div class="card"><div class="kpi-h">Drivers to look at</div><div class="kpi" style="color:var(--info)">${D ? drvN : '<span class="spin"></span>'}</div><div class="muted small">${D ? '' : 'Asking Windows Update (≈20 s)…'}</div></div></div>`;
+  let eol = '';
+  if (U && U.eol.length) eol = `<h2 style="font-size:16px;margin:0 0 10px">Unsupported / end-of-life software</h2>${U.eol.map(e => {
+    const w = e.updateFixes && U.items.find(i => e.name.toLowerCase().startsWith(i.name.toLowerCase().slice(0, 12)));
+    return `<div class="banner bad"><div class="grow"><b>${esc(e.name)}</b> <span class="muted small">${esc(e.version)}</span><div class="small" style="margin-top:4px">${esc(e.why)}</div><div class="muted small" style="margin-top:4px">→ ${esc(e.fix)}</div></div>
+    <div style="display:flex;gap:6px;flex-direction:column">${w ? `<button class="btn sm primary" data-act="wgUpdate" data-arg="${esc(w.id)}">Update to ${esc(w.available)}</button>` : ''}<button class="btn sm" data-act="uninstall" data-arg="${esc(e.id)}">Uninstall</button></div></div>`; }).join('')}`;
+  let apps;
+  if (!U) apps = loading('Asking winget which apps have updates…');
+  else if (!U.items.length) apps = '<div class="card empty">All apps that winget knows about are up to date 🎉</div>';
+  else apps = `<div class="toolbar"><span class="muted">Updates open in a terminal window so you can see progress and approve any licence or Windows permission prompt.</span><span style="flex:1"></span><button class="btn primary" data-act="wgUpdateAll">Update all (${U.items.length})</button></div>
+  <div class="card" style="padding:0;margin-bottom:24px"><table><thead><tr><th>App</th><th>Installed</th><th>Latest</th><th></th><th></th></tr></thead><tbody>
+  ${U.items.map(i => { const sh = S.show[i.id]; return `<tr><td><b>${esc(i.name)}</b><div class="dim small mono">${esc(i.id)}</div></td><td class="small">${esc(i.version)}</td><td class="small"><b>${esc(i.available)}</b></td>
+    <td>${i.security ? '<span class="chip warn">security-relevant</span> ' : ''}${i.bigJump ? '<span class="chip info">major version jump</span>' : ''}</td>
+    <td class="num" style="white-space:nowrap"><button class="btn sm ghost" data-act="wgShow" data-arg="${esc(i.id)}">${sh ? 'Hide' : 'Where from?'}</button> <button class="btn sm primary" data-act="wgUpdate" data-arg="${esc(i.id)}">Update</button></td></tr>
+    ${sh ? `<tr class="sub"><td colspan="5">${sh === 'loading' ? '<span class="spin"></span> Asking winget…' : sh.error ? esc(sh.error) : `<div class="info-grid">
+      <div>Publisher</div><div>${esc(sh.publisher || '—')} ${sh.publisherUrl ? linkBtn(sh.publisherUrl, 'site') : ''}</div>
+      <div>Official page</div><div>${sh.homepage ? `${esc(sh.homepage)} ${linkBtn(sh.homepage, 'open')}` : '—'}</div>
+      <div>What’s new</div><div>${sh.releaseNotesUrl ? linkBtn(sh.releaseNotesUrl, 'release notes') : '—'}</div>
+      <div>Installer</div><div class="mono path">${esc(sh.installerUrl || '—')} <span class="chip">${esc(sh.installerType || '')}</span></div>
+      <div>License</div><div>${esc(sh.license || '—')}</div>
+      <div>Compatibility</div><div>winget picks the installer built for your Windows (x64) automatically. ${i.bigJump ? 'This is a major version jump — check the release notes for breaking changes before updating anything your projects depend on.' : 'Minor update — safe to install.'}</div></div>`}</td></tr>` : ''}`; }).join('')}
+  </tbody></table></div>`;
+  let drv;
+  if (!D) drv = loading('Reading drivers and asking Windows Update what is available for your hardware…');
+  else {
+    const fw = (D.wu || []).find(u => /firmware/i.test(u.title));
+    drv = `<div class="grid g2"><div class="card"><h3>BIOS / firmware</h3><div class="kpi" style="font-size:22px">${esc(D.bios.version)} <small>released ${esc(D.bios.date)}</small></div>
+      <div class="muted small" style="margin:6px 0 12px">${esc(D.bios.maker)} ${esc(D.bios.model)}${D.bios.tag ? ` · service tag <span class="mono">${esc(D.bios.tag)}</span>` : ''}</div>
+      ${fw ? `<div class="small">${esc(fw.note)}</div>` : ''}
+      <div class="acts" style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">${D.dellUrl ? linkBtn(D.dellUrl, 'Dell drivers for this exact laptop', 'primary') : ''}<button class="btn sm" data-act="restorePoint">Create restore point</button></div></div>
+      <div class="card"><h3>Safest way to update drivers</h3><ol class="muted" style="margin:0;padding-left:18px;line-height:1.7">
+      <li><b>Create a restore point</b> first (button on the left — needs admin) so you can undo.</li>
+      <li><b>Windows Update → Optional updates</b>: only drivers matched to your exact hardware.</li>
+      <li><b>${D.dellUrl ? 'Dell’s page for your service tag' : 'Your laptop maker’s support page'}</b>: drivers tested for your model. Pick your Windows version, install, restart.</li>
+      <li><b>Chip maker (Intel / NVIDIA)</b>: newest versions, more generic. Use for graphics if you want newer performance or fixes.</li>
+      <li>Something wrong afterwards? Device Manager → the device → Properties → Driver → <b>Roll Back Driver</b>.</li></ol>
+      <div style="margin-top:12px;display:flex;gap:8px"><button class="btn sm" data-act="open" data-arg="optionalUpdates">Open Optional updates</button><button class="btn sm ghost" data-act="open" data-arg="devmgmt">Device Manager</button></div></div></div>
+    ${D.wu ? `<h3 style="font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin:8px 0 10px">Offered by Windows Update for this PC</h3>
+      <div class="card" style="padding:0;margin-bottom:16px"><table><tbody>${D.wu.length ? D.wu.map(u => `<tr><td><b>${esc(u.title)}</b><div class="muted small">${esc(u.model || u.type)}${u.installed ? ` · you have ${esc(u.installed)}` : ''}</div></td><td class="small">${esc(u.note)}</td><td class="num muted small">${u.size ? fmt(u.size) : ''}</td></tr>`).join('') : '<tr><td class="empty">Nothing pending</td></tr>'}</tbody></table></div>`
+      : `<div class="banner warn">Couldn’t reach Windows Update: ${esc(D.wuError || 'unknown error')}</div>`}
+    <h3 style="font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin:8px 0 10px">Your hardware drivers</h3>
+    <div class="card" style="padding:0"><table><thead><tr><th>Device</th><th>Version</th><th>Date</th><th>Status</th><th>Where to get a newer one</th></tr></thead><tbody>
+    ${D.drivers.map(d => { const [c, l] = DSTAT[d.status]; return `<tr><td><b>${esc(d.device)}</b><div class="muted small">${esc(d.kind)} · ${esc(d.provider)}</div></td><td class="small mono">${esc(d.versionLabel)}</td>
+      <td class="small">${d.ageYears != null ? `${esc(d.date)}<div class="muted">${d.ageYears.toFixed(1)} yrs</div>` : '<span class="dim">undated (generic)</span>'}</td>
+      <td><span class="chip ${c}">${l}</span>${d.wuOffer ? `<div class="small muted" style="margin-top:4px">${esc(d.wuOffer)}</div>` : ''}</td>
+      <td style="max-width:420px">${d.status === 'ok' ? '<span class="dim small">No action needed</span>' : `${d.source.url ? linkBtn(d.source.url, d.source.name) : `<b class="small">${esc(d.source.name)}</b>`}<div class="muted small" style="margin-top:4px">${esc(d.source.note)}</div>`}</td></tr>`; }).join('')}
+    </tbody></table></div>
+    <p class="dim small">“Old” doesn’t always mean an update exists: on older laptops, the maker’s last release for some parts (audio, fingerprint, Wi-Fi) may be years old and still the newest one. If the support page shows the same version you have, you’re already on the latest.</p>`;
+  }
+  return head + cards + eol + `<h2 style="font-size:16px;margin:8px 0 10px">App updates</h2>` + apps + `<h2 style="font-size:16px;margin:8px 0 10px">Drivers &amp; firmware</h2>` + drv;
+}
+const linkBtn = (url, label, cls = 'ghost') => `<button class="btn sm ${cls}" data-act="openUrl" data-arg="${esc(url)}">${esc(label)} ↗</button>`;
+
+// ------------------------------------------------------------------ render & nav
+const PAGES = { dash: ['Dashboard', pageDash], procs: ['Memory & apps', pageProcs], startup: ['Startup & services', pageStartup], apps: ['Apps & leftovers', pageApps], updates: ['Updates & drivers', pageUpdates], clean: ['Cleanup', pageClean], explore: ['Disk explorer', pageExplore], tune: ['Speed tune-up', pageTune] };
+function badge(k) { try { return badgeInner(k); } catch (e) { console.warn('badge', k, e); return ''; } }
+function badgeInner(k) {
+  if (k === 'procs' && S.procs) { const n = S.procs.groups.filter(g => g.flag === 'leftover').length; return n ? `<span class="nb bad">${n}</span>` : ''; }
+  if (k === 'startup' && S.startup) { const n = S.startup.items.filter(i => i.enabled && i.advice === 'disable').length; return n ? `<span class="nb warn">${n}</span>` : ''; }
+  if (k === 'updates' && S.updApps) { const e = S.updApps.eol.length, n = S.updApps.items.length; return e ? `<span class="nb bad">${e + n}</span>` : n ? `<span class="nb">${n}</span>` : ''; }
+  if (k === 'apps' && S.left) { const t = S.left.reduce((s, x) => s + x.size, 0); return t > 2 ** 28 ? `<span class="nb warn">${fmt(t)}</span>` : ''; }
+  if (k === 'clean' && S.defs) { const s = storageSums(); const t = s.safe + s.rebuild + s.review; return t > 2 ** 30 ? `<span class="nb">${fmt(t)}</span>` : ''; }
+  if (k === 'dash' && S.ov) { const n = computeRecs().recs.filter(r => r.sev === 'bad').length; return n ? `<span class="nb bad">${n}</span>` : ''; }
+  return '';
+}
+const REPO_URL = 'https://github.com/abdulwaheed18/laptop-doctor';
+function renderNav() {
+  $('#nav').innerHTML = Object.entries(PAGES).map(([k, [l]]) => `<button class="nav ${S.page === k ? 'on' : ''}" data-act="nav" data-arg="${k}"><span>${l}</span>${badge(k)}</button>`).join('');
+  $('#sidefoot').innerHTML = (S.stale ? '<div class="banner warn" style="margin:0;padding:10px;display:block"><b>Update installed</b><div class="small muted">Close the black Laptop Doctor window and start it again to use the new version.</div></div>' : '') + (S.ov ? (S.ov.admin ? '<span class="chip good">Administrator mode</span>' : `<span>Some fixes need admin rights.</span><button class="btn sm" data-act="elevate">Restart as admin</button>`) + '<span>Runs only on this PC (127.0.0.1).</span>' : '') + `<button class="btn sm ghost" data-act="openUrl" data-arg="${REPO_URL}/issues/new?template=suggestion.yml">💡 Suggest a feature ↗</button><button class="btn sm ghost" data-act="openUrl" data-arg="${REPO_URL}/issues/new?template=bug.yml">Report a problem ↗</button>`;
+}
+async function checkStale() {
+  const j = await fetch('/ping').then(r => r.json()).catch(() => null);
+  if (!j) return;
+  if (j.stale !== S.stale) { S.stale = !!j.stale; renderNav(); }
+}
+setInterval(checkStale, 30000);
+function render() {
+  renderNav(); const y = window.scrollY;
+  try { $('#main').innerHTML = PAGES[S.page][1](); }
+  catch (e) { console.error(e); $('#main').innerHTML = `<div class="banner bad"><div class="grow"><b>This page hit an error</b><div class="muted small">${esc(e.message)}</div></div><button class="btn" data-act="refreshAll">Reload data</button></div>`; }
+  window.scrollTo(0, y); updateLive();
+}
+function rerenderIf(...pages) { renderNav(); if (pages.includes(S.page)) render(); }
+
+// ------------------------------------------------------------------ loaders
+async function loadOverview(force) { S.ov = await api('/api/overview' + (force ? '?force=1' : '')); rerenderIf('dash', 'explore', 'tune'); }
+async function loadLive() { try { S.live = await api('/api/live'); updateLive(); } catch {} }
+async function loadProcs() {
+  try { S.procs = await api('/api/processes'); } catch (e) { toast(e.message, 'bad'); return; }
+  renderNav();
+  if (S.page === 'procs' && $('#procWrap')) $('#procWrap').innerHTML = procsInner(); else if (S.page === 'dash') render();
+}
+async function loadStartup() { try { S.startup = await api('/api/startup'); } catch (e) { toast(e.message, 'bad'); } rerenderIf('startup', 'dash'); }
+async function loadUpdates(force) {
+  if (force) { S.updApps = null; S.drv = null; S.show = {}; rerenderIf('updates'); }
+  const a = api('/api/updates/apps' + (force ? '?force=1' : '')).then(r => { S.updApps = r; rerenderIf('updates', 'dash'); }).catch(e => { S.updApps = { items: [], eol: [] }; toast(e.message, 'bad'); rerenderIf('updates'); });
+  const d = api('/api/updates/drivers' + (force ? '?force=1&wu=1' : '')).then(r => { S.drv = r; rerenderIf('updates', 'dash'); }).catch(e => { S.drv = { error: e.message }; rerenderIf('updates'); });
+  await Promise.all([a, d]);
+}
+async function loadApps(force) {
+  if (force) { S.left = null; rerenderIf('apps'); }
+  try { S.apps = await api('/api/apps' + (force ? '?force=1' : '')); rerenderIf('apps'); S.left = (await api('/api/leftovers')).leftovers; }
+  catch (e) { toast(e.message, 'bad'); }
+  rerenderIf('apps', 'dash');
+}
+async function loadTune() { try { S.tune = await api('/api/tuneup'); } catch (e) { toast(e.message, 'bad'); } rerenderIf('tune', 'dash'); }
+async function measure(id) {
+  S.measuring.add(id); rerenderIf('clean');
+  try { S.tm[id] = await api('/api/storage/measure?id=' + encodeURIComponent(id)); } catch (e) { S.tm[id] = { size: 0, reclaim: 0, error: e.message }; }
+  S.measuring.delete(id); rerenderIf('clean', 'dash');
+}
+async function measureAll() {
+  const ids = S.defs.map(d => d.id); let i = 0;
+  await Promise.all([0, 1, 2].map(async () => { while (i < ids.length) await measure(ids[i++]); }));
+}
+async function loadStorage() { const r = await api('/api/storage/targets'); S.defs = r.targets; Object.assign(S.tm, r.measured || {}); rerenderIf('clean'); measureAll(); }
+async function loadAll(force) {
+  await loadOverview(force).catch(e => { $('#main').innerHTML = `<div class="banner bad">${esc(e.message)}</div>`; });
+  loadLive(); loadProcs(); loadStartup(); loadTune(); loadStorage().catch(e => toast(e.message, 'bad')); loadApps(force).then(() => loadUpdates(force));
+}
+
+// ------------------------------------------------------------------ actions
+async function killIds(ids, label, extra = '') {
+  if (!ids.length) return;
+  if (!await confirmBox('End ' + label + '?', `This closes ${ids.length} process${ids.length > 1 ? 'es' : ''} immediately, like “End task” in Task Manager. Anything unsaved in ${ids.length > 1 ? 'them' : 'it'} is lost.${extra}`, 'End', true)) return;
+  const r = await act({ op: 'kill', ids });
+  toast(`Ended ${r.done} process${r.done === 1 ? '' : 'es'}`, 'good');
+  setTimeout(loadProcs, 600);
+}
+async function startScan(p) {
+  if (!p) return toast('Type a folder path first', 'warn');
+  S.scanPath = p; S.scanRes = null; S.scanView = null; S.sel.clear(); S.sizeOf = {}; S.scanTab = 'folders';
+  S.scan = await api('/api/scan/start', { path: p, dupes: S.dupes });
+  render(); pollScan();
+}
+async function pollScan() {
+  if (!S.scan) return;
+  try { S.scan = await api('/api/scan/status?id=' + S.scan.id); } catch (e) { S.scan = { state: 'error', error: e.message }; }
+  if (S.scan.state === 'scanning' || S.scan.state === 'hashing') { if (S.page === 'explore') render(); return setTimeout(pollScan, 700); }
+  if (S.scan.state === 'done') {
+    S.scanRes = await api('/api/scan/result?id=' + S.scan.id);
+    S.scanView = await api('/api/scan/view?id=' + S.scan.id);
+    toast(`Scan finished — ${fmt(S.scan.bytes)} in ${S.scan.files.toLocaleString()} files`, 'good');
+  }
+  if (S.page === 'explore') render();
+}
+function dropPaths(paths) {
+  const gone = new Set(paths);
+  if (S.scanRes) {
+    S.scanRes.largest = S.scanRes.largest.filter(f => !gone.has(f.path));
+    S.scanRes.old = S.scanRes.old.filter(f => !gone.has(f.path));
+    S.scanRes.dupes = S.scanRes.dupes.map(g => Object.assign(g, { files: g.files.filter(f => !gone.has(f.path)) })).filter(g => g.files.length > 1).map(g => Object.assign(g, { wasted: g.size * (g.files.length - 1) }));
+  }
+  for (const p of paths) S.sel.delete(p);
+}
+async function recycle(paths) {
+  const size = paths.reduce((s, p) => s + (S.sizeOf[p] || 0), 0);
+  const list = paths.slice(0, 12).map(p => `<li class="mono">${esc(p)}</li>`).join('') + (paths.length > 12 ? `<li>…and ${paths.length - 12} more</li>` : '');
+  if (!await confirmBox(`Send ${paths.length} file${paths.length > 1 ? 's' : ''} to the Recycle Bin?`, `<ul>${list}</ul>Frees <b>${fmt(size)}</b> once you empty the Recycle Bin. Until then you can restore ${paths.length > 1 ? 'them' : 'it'} from the Recycle Bin.`, 'Send to Recycle Bin', true)) return;
+  const r = await act({ op: 'recycle', paths });
+  toast(`Moved ${r.done} item${r.done === 1 ? '' : 's'} to the Recycle Bin`, 'good');
+  dropPaths(paths); render(); measure('recycle');
+}
+const ACT = {
+  nav: arg => { S.page = arg; render(); window.scrollTo(0, 0); if (arg === 'procs') loadProcs(); if (arg === 'updates' && !S.updApps && !S.drv) loadUpdates(false); if (arg === 'tune' && !S.tune) loadTune(); },
+  refreshAll: (_, el) => busy(el, () => loadAll(true)),
+  loadProcs: (_, el) => busy(el, loadProcs),
+  loadStartup: (_, el) => busy(el, loadStartup),
+  toggleProc: name => { S.expanded.has(name) ? S.expanded.delete(name) : S.expanded.add(name); $('#procWrap').innerHTML = procsInner(); },
+  endGroup: (name, el) => busy(el, async () => { const g = S.procs.groups.find(x => x.name === name); if (!g) return;
+    const warn = /^claude$/i.test(name) ? '<br><br><b>This will close the Claude app.</b>' : /^(chrome|msedge)$/i.test(name) ? '<br><br>The browser will close (it usually offers to restore tabs).' : '';
+    await killIds(g.procs.filter(p => !p.self).map(p => p.id), `${name} (${g.count} cop${g.count > 1 ? 'ies' : 'y'}, ${fmt(g.ws)})`, warn); }),
+  endPid: (pid, el) => busy(el, () => killIds([+pid], 'process ' + pid)),
+  killLeftovers: (_, el) => busy(el, async () => { if (!S.procs) await loadProcs(); const left = S.procs.groups.filter(g => g.flag === 'leftover');
+    if (!left.length) return toast('No leftovers right now', 'good');
+    await killIds(left.flatMap(g => g.procs.map(p => p.id)), 'leftover processes', `<ul>${left.map(g => `<li>${esc(g.name)} ×${g.count} — ${fmt(g.ws)}</li>`).join('')}</ul>Only do this if you are not running an automation or video job right now.`); }),
+  disableRecommended: (_, el) => busy(el, async () => { if (!S.startup) await loadStartup(); const list = S.startup.items.filter(i => i.enabled && i.advice === 'disable');
+    if (!list.length) return toast('Nothing to disable', 'good');
+    if (!await confirmBox('Stop these apps starting with Windows?', `<ul>${list.map(i => `<li><b>${esc(i.name)}</b> — ${esc(i.note)}</li>`).join('')}</ul>They stay installed and you can still open them yourself. You can turn any of them back on here.`, 'Turn off')) return;
+    const fails = [];
+    for (const i of list) { try { await act({ op: 'startup', name: i.name, aroot: i.aroot, asub: i.asub, enable: false }); i.enabled = false; } catch (e) { fails.push(i.name + (i.scope === 'machine' ? ' (needs admin)' : '')); } }
+    toast(`Turned off ${list.length - fails.length} startup app(s)` + (fails.length ? `. Not changed: ${fails.join(', ')}` : ''), fails.length ? 'warn' : 'good');
+    rerenderIf('startup', 'dash'); }),
+  svcManual: (k, el) => busy(el, async () => { const s = S.startup.services[+k];
+    if (!await confirmBox(`Set “${s.display}” to Manual?`, `${esc(s.note)}<br><br>It stops running all the time; Windows (or its app) starts it when needed. You can change it back in services.msc.`, 'Set to Manual')) return;
+    await act({ op: 'service', name: s.name, stop: true }); toast(`${s.display} set to Manual and stopped`, 'good'); rerenderIf('startup', 'dash'); }),
+  measure: id => measure(id),
+  measureAll: (_, el) => busy(el, measureAll),
+  targetAction: (id, el) => busy(el, async () => {
+    const d = S.defs.find(x => x.id === id), m = S.tm[id] || {}, a = d.action;
+    if (a.type === 'open') return act({ op: 'open', target: a.target });
+    if (d.admin && S.ov && !S.ov.admin) return toast('This one needs administrator rights — use “Restart as admin” at the bottom left first.', 'warn');
+    if (a.type === 'reveal') return act({ op: 'reveal', path: d.revealPath, folder: true });
+    if (a.type === 'scan') { S.page = 'explore'; return startScan(d.scanPath); }
+    if (a.type === 'hibernateOff') { if (!await confirmBox('Turn off hibernation?', `Frees <b>${fmt(m.size)}</b> on C:. Sleep keeps working; Hibernate and Fast Startup are switched off. Turn it back on any time with <span class="mono">powercfg /h on</span> (admin).`, 'Turn off')) return;
+      await act({ op: 'hibernateOff' }); toast('Hibernation turned off', 'good'); await loadOverview(true); return measure(id); }
+    if (a.type === 'emptyRecycle') { if (!await confirmBox('Empty the Recycle Bin?', `Permanently deletes <b>${fmt(m.size)}</b> of files you already deleted, on all drives. This cannot be undone.`, 'Empty Recycle Bin', true)) return;
+      const r = await act({ op: 'emptyRecycle' }); S.tm[id] = r.measure; toast(`Freed ${fmt(r.freed)}`, 'good'); rerenderIf('clean', 'dash'); loadOverview(true); return; }
+    if (a.type === 'clean') { if (!await confirmBox(`Clean ${d.name}?`, `${esc(d.why)}<br><br>About <b>${fmt(m.size)}</b> will be permanently deleted. Files that are in use are skipped.`, 'Clean', true)) return;
+      const r = await act({ op: 'clean', id }); S.tm[id] = r.measure; toast(`Freed ${fmt(r.freed)}${r.skipped ? ` · ${r.skipped} item(s) in use were skipped` : ''}`, 'good'); rerenderIf('clean', 'dash'); loadOverview(true); }
+  }),
+  cleanAllSafe: (_, el) => busy(el, async () => {
+    const list = S.defs.filter(d => d.cat === 'safe' && d.action && ['clean', 'emptyRecycle'].includes(d.action.type) && !d.admin && (S.tm[d.id] || {}).reclaim > 0);
+    if (!await confirmBox('Clean all safe items?', `<ul>${list.map(d => `<li>${esc(d.name)} — ${fmt(S.tm[d.id].size)}</li>`).join('')}</ul>These are permanently deleted (that includes emptying the Recycle Bin). Files in use are skipped; browser caches are skipped if the browser is open.`, 'Clean all', true)) return;
+    let freed = 0; const skipped = [];
+    for (const d of list) { try { const r = await act(d.action.type === 'emptyRecycle' ? { op: 'emptyRecycle' } : { op: 'clean', id: d.id }); freed += r.freed || 0; if (r.measure) S.tm[d.id] = r.measure; } catch (e) { skipped.push(`${d.name}: ${e.message}`); } rerenderIf('clean'); }
+    toast(`Freed ${fmt(freed)}`, 'good'); if (skipped.length) toast('Skipped — ' + skipped.join(' · '), 'warn');
+    rerenderIf('clean', 'dash'); loadOverview(true);
+  }),
+  itemAct: (_, el) => busy(el, async () => {
+    const { id, mode, path } = el.dataset; const it = (S.tm[id].items || []).find(i => i.path === path);
+    if (mode === 'open') return act({ op: 'itemDelete', id, mode, path });
+    const text = mode === 'snapshots' ? `Deletes the quick-boot snapshots of <b>${esc(it.name)}</b> (${fmt(it.snapshots)}). The emulator and its apps/data stay; it just does a normal (cold) boot next time.`
+      : `Permanently deletes <span class="mono">${esc(path)}</span> (${fmt(it.size)}).<br><br>${esc(it.note)}.`;
+    if (!await confirmBox(mode === 'snapshots' ? 'Clear quick-boot snapshots?' : `Delete ${it.name}?`, text, mode === 'snapshots' ? 'Clear snapshots' : 'Delete', true)) return;
+    const r = await act({ op: 'itemDelete', id, mode, path }); toast(`Freed ${fmt(r.freed)}`, 'good'); measure(id); loadOverview(true);
+  }),
+  scanPath: arg => { let p = arg; if (p === '~') p = '%USERPROFILE%'; if (p === '~Downloads') p = '%USERPROFILE%\\Downloads'; S.page = 'explore'; startScan(p).catch(e => toast(e.message, 'bad')); },
+  scanStart: (_, el) => busy(el, () => startScan(($('#scanPath').value || '').trim())),
+  scanCancel: () => api('/api/scan/cancel', { id: S.scan.id }),
+  scanTab: t => { S.scanTab = t; render(); },
+  view: (p) => busy(null, async () => { S.scanView = await api(`/api/scan/view?id=${S.scan.id}&path=${encodeURIComponent(p)}`); S.scanTab = 'folders'; render(); }),
+  reveal: (p, el) => busy(null, () => act({ op: 'reveal', path: p, folder: !!el.dataset.folder })),
+  recycleOne: (p, el) => busy(el, () => recycle([p])),
+  recycleSelected: (_, el) => busy(el, () => recycle([...S.sel])),
+  clearSel: () => { S.sel.clear(); render(); },
+  selectDupes: () => { for (const g of S.scanRes.dupes) g.files.slice(1).forEach(f => S.sel.add(f.path)); render(); },
+  open: (t, el) => busy(el, () => act({ op: 'open', target: t })),
+  hiberOff: () => { const d = S.defs && S.defs.find(x => x.id === 'hiber'); if (d) ACT.targetAction('hiber', document.createElement('b')); },
+  retrim: (_, el) => busy(el, async () => { if (!await confirmBox('Run TRIM now?', 'Optimizes all SSD drives. Takes a minute or two; you can keep working.', 'Run')) return; await act({ op: 'retrim' }); toast('TRIM finished', 'good'); }),
+  defenderAdd: (_, el) => busy(el, async () => { const paths = S.tune.suggested.filter(s => s.excluded !== true).map(s => s.path);
+    if (!await confirmBox('Add Defender exclusions?', `Microsoft Defender will stop scanning files inside:<ul>${paths.map(p => `<li class="mono">${esc(p)}</li>`).join('')}</ul>These hold build tools and generated files only. Only do this if you trust the projects you build.`, 'Add exclusions')) return;
+    await act({ op: 'defenderAdd', paths }); toast('Exclusions added', 'good'); loadTune(); }),
+  elevate: (_, el) => busy(el, async () => {
+    if (!await confirmBox('Restart Laptop Doctor as administrator?', 'Windows will ask for permission (UAC). Admin mode is needed for: machine-wide startup apps, services, Windows temp, hibernation, TRIM and antivirus exclusions.', 'Restart as admin')) return;
+    const old = await fetch('/ping').then(r => r.json()).then(j => j.instance).catch(() => null);
+    await act({ op: 'elevate' }); toast('Waiting for the admin version to start…');
+    for (let i = 0; i < 60; i++) { await new Promise(r => setTimeout(r, 1000)); const j = await fetch('/ping').then(r => r.json()).catch(() => null); if (j && j.instance !== old) return location.reload(); }
+    toast('The admin version did not start. Was the Windows prompt declined?', 'warn');
+  }),
+};
+Object.assign(ACT, {
+  loadUpdates: (f, el) => busy(el, () => loadUpdates(f === '1')),
+  openUrl: (url, el) => busy(el, () => act({ op: 'openUrl', url })),
+  wgShow: async id => {
+    if (S.show[id]) { delete S.show[id]; return render(); }
+    S.show[id] = 'loading'; render();
+    try { S.show[id] = await api('/api/updates/show?id=' + encodeURIComponent(id)); } catch (e) { S.show[id] = { error: e.message }; }
+    if (S.page === 'updates') render();
+  },
+  wgUpdate: (id, el) => busy(el, async () => {
+    const i = S.updApps.items.find(x => x.id === id);
+    if (!await confirmBox(`Update ${i.name}?`, `${esc(i.version)} → <b>${esc(i.available)}</b><br><br>A terminal window opens and runs <span class="mono">winget upgrade --id ${esc(id)}</span>. winget downloads the official installer listed under “Where from?”, checks its hash, and installs it. You may be asked to accept the app’s licence or allow it in a Windows prompt.${i.bigJump ? '<br><br><b>Major version jump</b> — if a project depends on this tool, check the release notes first.' : ''}<br><br>Close the app first if it’s open.`, 'Open updater')) return;
+    await act({ op: 'wingetUpgrade', id }); toast('Updater opened in a new window. Press “Check again” when it’s done.', 'good');
+  }),
+  wgUpdateAll: (_, el) => busy(el, async () => {
+    if (!await confirmBox(`Update all ${S.updApps.items.length} apps?`, `A terminal window runs <span class="mono">winget upgrade --all</span> and updates each app in turn. You’ll see each one and can approve licence or permission prompts as they come. Close the apps first.<br><br>Major version jumps: ${S.updApps.items.filter(i => i.bigJump).map(i => esc(i.name)).join(', ') || 'none'} — update those one by one instead if your projects depend on them.`, 'Open updater')) return;
+    await act({ op: 'wingetUpgrade', all: true }); toast('Updater opened in a new window.', 'good');
+  }),
+  restorePoint: (_, el) => busy(el, async () => {
+    if (!S.ov.admin) return toast('Creating a restore point needs admin — use “Restart as admin” first.', 'warn');
+    if (!await confirmBox('Create a restore point?', 'Saves the current drivers, registry and system files so you can roll back if a driver update causes trouble. Your personal files are not affected. Takes a minute.', 'Create')) return;
+    await act({ op: 'restorePoint' }); toast('Restore point created', 'good');
+  }),
+  loadApps: (f, el) => busy(el, () => loadApps(f === '1')),
+  appSort: k => { S.appSort = k; render(); },
+  uninstall: (id, el) => busy(el, async () => {
+    const a = S.apps.apps.find(x => x.id === id);
+    if (!await confirmBox(`Uninstall ${a.name}?`, `This opens ${esc(a.name)}’s own uninstaller — the same thing Windows Settings does. Follow its steps; Windows may ask for permission first.<br><br>When it finishes, come back and press <b>Rescan</b> to find and remove the folders it left behind.`, 'Open uninstaller')) return;
+    await act({ op: 'uninstall', id }); toast('Uninstaller started — it may open behind this window.', 'good');
+  }),
+  leftoverRemove: (p, el) => busy(el, async () => {
+    const x = S.left.find(i => i.path === p);
+    const cacheTxt = `Permanently deletes this cache (<b>${fmt(x.size)}</b>). ${esc(x.note)}`;
+    const leftTxt = `Moves <span class="mono">${esc(p)}</span> (<b>${fmt(x.size)}</b>) to the Recycle Bin.<br><br>${esc(x.note)}${x.size > 2 * 2 ** 30 ? '<br><br>This folder is large — if it doesn’t fit in the Recycle Bin, Windows deletes it permanently.' : ''}${x.admin && !S.ov.admin ? '<br><br><b>This folder is in a system location — it needs “Restart as admin”.</b>' : ''}`;
+    if (!await confirmBox(x.kind === 'cache' ? 'Delete this cache?' : `Remove ${x.app} leftover?`, x.kind === 'cache' ? cacheTxt : leftTxt, x.kind === 'cache' ? 'Delete' : 'Send to Recycle Bin', true)) return;
+    const r = await act({ op: 'leftoverRemove', path: p });
+    S.left = S.left.filter(i => i !== x);
+    toast(`Freed ${fmt(r.freed)}${r.partial ? ' — some files were in use and stayed' : ''}`, r.partial ? 'warn' : 'good');
+    rerenderIf('apps', 'dash'); loadOverview(true); measure('recycle');
+  }),
+  wslUnregister: (name, el) => busy(el, async () => {
+    if (!await confirmBox(`Delete the “${name}” Linux system?`, `<b>Everything inside it is erased permanently</b> — files, installed packages, databases. This cannot be undone and does not go to the Recycle Bin.<br><br>Only do this if you don’t use it. You can install a fresh one later from the Microsoft Store.`, 'Delete permanently', true)) return;
+    await act({ op: 'wslUnregister', name }); toast(`${name} deleted`, 'good'); loadApps(true);
+  }),
+});
+const CHG = {
+  autoProc: el => { S.autoProc = el.checked; },
+  dupes: el => { S.dupes = el.checked; },
+  sel: el => { el.checked ? S.sel.add(el.dataset.path) : S.sel.delete(el.dataset.path); render(); },
+  startupToggle: async el => { const i = S.startup.items[+el.dataset.i]; const want = el.checked;
+    try { await act({ op: 'startup', name: i.name, aroot: i.aroot, asub: i.asub, enable: want }); i.enabled = want; toast(`${i.name} will ${want ? 'now' : 'no longer'} start with Windows`, 'good'); renderNav(); }
+    catch (e) { el.checked = !want; toast(e.message, 'bad'); if (i.scope === 'machine' && !S.ov.admin) toast('This entry is for all users — restart as admin to change it.', 'warn'); } },
+};
+const INP = {
+  q: el => { S.q = el.value; $('#procWrap').innerHTML = procsInner(); },
+  scanPath: el => { S.scanPath = el.value; },
+  appq: el => { S.appq = el.value; const pos = el.selectionStart; render(); const n = document.querySelector('[data-input="appq"]'); if (n) { n.focus(); n.setSelectionRange(pos, pos); } },
+};
+document.addEventListener('click', e => { const el = e.target.closest('[data-act]'); if (!el || el.disabled) return; const fn = ACT[el.dataset.act]; if (fn) { e.preventDefault(); fn(el.dataset.arg, el); } });
+document.addEventListener('change', e => { const el = e.target.closest('[data-change]'); if (el && CHG[el.dataset.change]) CHG[el.dataset.change](el); });
+document.addEventListener('input', e => { const el = e.target.closest('[data-input]'); if (el && INP[el.dataset.input]) INP[el.dataset.input](el); });
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'scanPath') ACT.scanStart(null, null); });
+
+S.sizeOf = {}; S.show = {};
+loadAll(false); checkStale();
+setInterval(loadLive, 2000);
+setInterval(() => { if (document.hidden) return; if (S.page === 'procs' ? S.autoProc : S.page === 'dash') loadProcs(); }, 5000);
+</script>
+</body>
+</html>

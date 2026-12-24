@@ -1,0 +1,23 @@
+name: "🐞 Problem"
+description: Something is broken or shows the wrong information
+title: "[Problem] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: "Issues are public. Please hide service tags, usernames and personal folder names in text and screenshots."
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can it be reproduced?
+  - type: input
+    id: env
+    attributes:
+      label: Windows version, laptop model and Node.js version
+      placeholder: "Windows 11, Dell XPS 15, Node 24"
