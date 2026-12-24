@@ -22,28 +22,89 @@ It runs on your own machine, has no npm dependencies, and only makes changes whe
 - **Stability:** see BIOS and driver age, compare Windows Update offers with what is installed, and create a restore point first.
 - **Developer machines:** measure Gradle, npm, Android emulator, SDK and old IDE folders, and get Microsoft Defender exclusion suggestions for build folders. Exclusions speed up builds, but Defender stops scanning those folders, so add only ones you trust.
 
-## Getting started
+## Install
 
-You need Windows 10 or 11 and [Node.js](https://nodejs.org) (a current LTS version). App updates also need [winget](https://learn.microsoft.com/windows/package-manager/winget/), which is included with current Windows versions.
+You need Windows 10 or 11. It was built and tested on Windows 11. App updates also need [winget](https://learn.microsoft.com/windows/package-manager/winget/), which is included with current Windows versions.
 
-1. Download the project: **Code → Download ZIP** and extract it, or run
+### Option 1: by hand
+
+1. **Install Node.js.** Get the LTS version from [nodejs.org](https://nodejs.org), or run this in PowerShell:
+
+   ```powershell
+   winget install OpenJS.NodeJS.LTS
+   ```
+
+   Open a new PowerShell window and check it with `node --version`.
+2. **Get Laptop Doctor.** Choose **Code → Download ZIP** on this page and extract it (don't run it from inside the ZIP). Or, with Git:
 
    ```powershell
    git clone https://github.com/abdulwaheed18/laptop-doctor.git
    ```
 
-2. Double-click **`Start Laptop Doctor.cmd`**.
-3. Your browser opens `http://127.0.0.1:7777`. Keep the black window open while you use the tool; close it to stop.
+3. **Start it.** Double-click **`Start Laptop Doctor.cmd`**. Windows may warn about a downloaded file; the launcher and all the code are plain text, so you can read them first.
+4. Your browser opens `http://127.0.0.1:7777`. Keep the black window open while you use the tool; close it to stop.
 
-Some fixes need administrator rights. Use **Restart as admin** in the sidebar when you need them.
+There is no `npm install` step. Some fixes need administrator rights: use **Restart as admin** in the sidebar when you need them.
 
-To use another port, set the `LD_PORT` environment variable.
+### Option 2: with an AI coding agent (Claude Code, Codex and similar)
+
+These agents can run commands on your PC, so they can do the setup for you. Open one in the folder where you keep projects and paste:
+
+```text
+Install Laptop Doctor from https://github.com/abdulwaheed18/laptop-doctor on this Windows PC.
+1. Read the README first.
+2. Check that Node.js is installed. If not, ask me before installing the LTS version with winget.
+3. Clone the repo here, or download the ZIP if Git is missing.
+4. Read server.js and the ps folder, and tell me briefly what the tool can change on my PC.
+5. Start it with "node server.js" and confirm http://127.0.0.1:7777 opens.
+Do not clean, uninstall, end or update anything. I will do that in the dashboard.
+```
+
+Approve commands one at a time and read each one before you accept it.
+
+### Option 3: with a chat assistant (Claude, ChatGPT and similar)
+
+A normal chat can't run commands on your PC, but it can guide you. Paste:
+
+```text
+Help me install Laptop Doctor on Windows, one step at a time, and wait for me after each step.
+README: https://github.com/abdulwaheed18/laptop-doctor
+I am not a developer, so tell me exactly what to click or type.
+If I get an error I will paste it here.
+```
+
+If the assistant can't open links, paste this README into the chat as well. Remove usernames and service tags from any error or screenshot you share.
+
+### Change it with an AI agent
+
+Open the `laptop-doctor` folder in your agent and describe the change, for example:
+
+```text
+Read README.md, server.js and public/index.html. Add a CSV export button to the Disk explorer's largest-files list.
+Keep the project free of npm dependencies, keep the confirmation dialogs and path protections,
+and test on another port with LD_PORT=7778. Do not run any cleanup action while testing.
+```
+
+### Update, move or remove
+
+- **Update:** run `git pull` in the folder, or download the ZIP again, then restart Laptop Doctor.
+- **Another port:** set the `LD_PORT` environment variable.
+- **Remove:** close the black window and delete the folder. Changes you made with the tool, such as disabled startup apps, stay as they are.
+
+### If it doesn't start
+
+| Problem | Fix |
+|---|---|
+| "Node.js is not installed" | Install Node.js, then open the launcher again |
+| The browser doesn't open | Go to `http://127.0.0.1:7777` yourself |
+| The port is used by another program | Run `$env:LD_PORT='7788'; node server.js` in PowerShell |
+| "Needs administrator rights" | Click **Restart as admin** in the sidebar |
 
 ## Pages
 
 | Page | What it does |
 |---|---|
-| **Dashboard** | Health score, live CPU and memory, drive space, battery, and a ranked list of improvements |
+| **Dashboard** | Health score, live CPU and memory, drive space, battery, and a ranked list of improvements. Dark and light themes |
 | **Memory & apps** | Running programs grouped with memory and CPU use; end the ones you don't need |
 | **Startup & services** | Startup apps with advice and on/off switches; third-party services that can be set to Manual |
 | **Apps & leftovers** | Installed apps by size, uninstall, and folders left behind by removed apps |
@@ -83,3 +144,7 @@ Ideas being considered: a near-duplicate photo finder, and safely moving large f
 | `ps/*.ps1` | PowerShell helpers for system information and actions |
 | `public/index.html` | The dashboard |
 | `Start Laptop Doctor.cmd` | Launcher |
+
+## Licence
+
+[MIT](LICENSE): free to use, change and share, without warranty.

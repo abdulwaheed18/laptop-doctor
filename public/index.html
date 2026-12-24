@@ -6,29 +6,54 @@
 <title>Laptop Doctor</title>
 <style>
 :root{
-  --bg:#0e1120;--panel:#161a2c;--panel2:#1c2138;--line:#272d4a;--text:#e8eaf4;--muted:#99a0bf;--dim:#6b7193;
-  --accent:#7090ff;--good:#3ecf8e;--warn:#f5a524;--bad:#f2555a;--info:#4fb6e8;--radius:12px;
+  --bg:#03060f;--panel:rgba(14,22,46,.62);--panel2:rgba(110,140,230,.10);--line:rgba(130,160,255,.15);--solid:#0d1428;--text:#eef2ff;--muted:#a3adcf;--dim:#7f89ad;
+  --accent:#4d9bff;--good:#3ecf8e;--warn:#ffa94d;--bad:#ff5d6c;--info:#4cc3ff;--radius:16px;
+  --goodT:#6ee7b0;--badT:#ff969d;--warnT:#ffc078;--infoT:#86d6ff;
+  --glow1:rgba(36,104,220,.50);--glow2:rgba(222,104,44,.40);--glow3:rgba(98,52,190,.26);--side:rgba(6,11,26,.72);--hi:rgba(255,255,255,.06);--shadow:0 10px 30px rgba(0,0,0,.28);
   font-family:"Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;font-size:14px;color-scheme:dark;
 }
+:root[data-theme=light]{
+  --bg:#e9eefb;--panel:rgba(255,255,255,.80);--panel2:rgba(60,90,190,.09);--line:rgba(50,80,170,.18);--solid:#ffffff;--text:#121a33;--muted:#4c587c;--dim:#606b8d;
+  --accent:#2566e8;--good:#12905a;--warn:#c96a08;--bad:#d2313f;--info:#0b7fb8;
+  --goodT:#0b6b42;--badT:#a81f2c;--warnT:#8a4600;--infoT:#075f8c;
+  --glow1:rgba(80,150,255,.38);--glow2:rgba(255,160,100,.36);--glow3:rgba(150,110,255,.20);--side:rgba(255,255,255,.66);--hi:rgba(255,255,255,.9);--shadow:0 8px 24px rgba(50,70,140,.10);
+  color-scheme:light;
+}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);display:grid;grid-template-columns:230px 1fr;min-height:100vh}
-aside{background:#0b0e1a;border-right:1px solid var(--line);padding:18px 12px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:4px}
-.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px;padding:4px 10px 18px}
-.logo i{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,#7090ff,#3ecf8e);display:grid;place-items:center;font-style:normal;color:#0b0e1a;font-weight:800}
-.nav{all:unset;cursor:pointer;display:flex;justify-content:space-between;align-items:center;padding:9px 12px;border-radius:8px;color:var(--muted)}
-.nav:hover{background:var(--panel);color:var(--text)}
-.nav.on{background:var(--panel2);color:var(--text);font-weight:600}
-.nb{font-size:11px;padding:1px 7px;border-radius:20px;background:var(--line);color:var(--text)}
-.nb.bad{background:rgba(242,85,90,.2);color:#ff8f93}.nb.warn{background:rgba(245,165,36,.18);color:#ffc35e}
-.side-foot{margin-top:auto;font-size:12px;color:var(--dim);padding:10px;display:flex;flex-direction:column;gap:8px}
-main{padding:26px 32px 60px;max-width:1380px;width:100%}
+body{margin:0;background:var(--bg);color:var(--text);display:grid;grid-template-columns:264px minmax(0,1fr);min-height:100vh}
+body:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:
+  radial-gradient(48% 46% at 100% 0,var(--glow1),transparent 72%),radial-gradient(38% 46% at 104% 52%,var(--glow2),transparent 72%),radial-gradient(44% 44% at 92% 100%,var(--glow3),transparent 72%)}
+:focus-visible{outline:2px solid var(--accent)!important;outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+aside{background:var(--side);border:1px solid var(--line);border-radius:20px;margin:16px 0 16px 16px;padding:16px 10px;position:sticky;top:16px;height:calc(100vh - 32px);display:flex;flex-direction:column;gap:4px;overflow-y:auto}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px;padding:4px 8px 16px}
+.logo i{width:32px;height:32px;flex:none;border-radius:10px;background:linear-gradient(135deg,#46c8ff,#4d6bff 55%,#a05cff);display:grid;place-items:center;font-style:normal;color:#fff;font-weight:800;box-shadow:0 0 18px rgba(77,130,255,.5)}
+#nav{display:flex;flex-direction:column;gap:4px}
+.nav{all:unset;cursor:pointer;display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:12px;color:var(--muted);border:1px solid transparent;position:relative}
+.nav .nl{flex:1;white-space:nowrap}
+.ic{width:19px;height:19px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.nav:hover{background:var(--panel2);color:var(--text)}
+.nav.on{background:linear-gradient(135deg,rgba(77,155,255,.26),rgba(90,90,255,.12));border-color:rgba(77,155,255,.35);color:var(--text);font-weight:600}
+.nav.on .ic{color:var(--accent)}
+.nb{font-size:11px;padding:1px 7px;border-radius:20px;background:var(--panel2);color:var(--text)}
+.nb.bad{background:rgba(255,93,108,.18);color:var(--badT)}.nb.warn{background:rgba(255,169,77,.18);color:var(--warnT)}
+.side-foot{margin-top:auto;font-size:12px;color:var(--dim);padding:14px 8px 4px;display:flex;flex-direction:column;gap:8px}
+.side-foot .btn .ic{width:15px;height:15px}
+.stale{margin:0;padding:10px;display:block}.stale .si{display:none}
+@media(max-width:900px){
+  body{grid-template-columns:82px minmax(0,1fr)}
+  .logo{justify-content:center;padding:4px 0 14px}.logo span,.nav .nl,.side-foot .ft{display:none}
+  .nav{justify-content:center;padding:12px 0}.nb{position:absolute;top:2px;right:2px;font-size:9px;padding:0 5px}
+  .side-foot .btn{justify-content:center;padding:8px 0}.stale{text-align:center;padding:6px 0}.stale .si{display:inline}
+}
+main{padding:26px 28px 60px;max-width:1420px;width:100%;min-width:0}
 .ph{display:flex;align-items:flex-end;gap:16px;margin-bottom:20px;flex-wrap:wrap}
 .ph h1{margin:0;font-size:24px;font-weight:650}
 .ph .sub{color:var(--muted);flex:1;min-width:200px}
 .grid{display:grid;gap:16px;margin-bottom:16px}
 .g4{grid-template-columns:repeat(4,minmax(0,1fr))}.g2{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
 @media(max-width:1100px){.g4{grid-template-columns:repeat(2,1fr)}.g2,.g3{grid-template-columns:1fr}}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:20px;box-shadow:inset 0 1px 0 var(--hi),var(--shadow)}
 .card h3{margin:0 0 12px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:600}
 .card h3+h3{margin-top:18px}
 .kpi-h{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.06em}
@@ -38,15 +63,15 @@ main{padding:26px 32px 60px;max-width:1380px;width:100%}
 .score{display:flex;align-items:center;gap:16px}
 .score .big{font-size:20px;font-weight:650}
 .btn{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;padding:7px 13px;border-radius:8px;background:var(--panel2);border:1px solid var(--line);font-size:13px;white-space:nowrap;color:var(--text)}
-.btn:hover{border-color:#3c4470;background:#232945}
-.btn.primary{background:var(--accent);border-color:var(--accent);color:#0b0e1a;font-weight:600}.btn.primary:hover{filter:brightness(1.1)}
-.btn.danger{background:rgba(242,85,90,.15);border-color:rgba(242,85,90,.5);color:#ff9a9d}.btn.danger:hover{background:rgba(242,85,90,.28)}
+.btn:hover{border-color:rgba(77,155,255,.5);background:rgba(77,155,255,.18)}
+.btn.primary{background:linear-gradient(135deg,#2a6bf0,#6552ea);border-color:transparent;color:#fff;font-weight:600}.btn.primary:hover{filter:brightness(1.1)}
+.btn.danger{background:rgba(242,85,90,.15);border-color:rgba(242,85,90,.5);color:var(--badT)}.btn.danger:hover{background:rgba(242,85,90,.28)}
 .btn.ghost{background:transparent}
 .btn.sm{padding:4px 9px;font-size:12px}
 .btn[disabled]{opacity:.5;pointer-events:none}
-.chip{display:inline-block;font-size:11px;padding:2px 8px;border-radius:20px;background:var(--line);color:var(--muted);white-space:nowrap;vertical-align:middle}
-.chip.good{background:rgba(62,207,142,.15);color:#6ee7b0}.chip.bad{background:rgba(242,85,90,.16);color:#ff8f93}
-.chip.warn{background:rgba(245,165,36,.16);color:#ffc35e}.chip.info{background:rgba(79,182,232,.15);color:#7fd0f5}
+.chip{display:inline-block;font-size:11px;padding:2px 8px;border-radius:20px;background:var(--panel2);color:var(--muted);white-space:nowrap;vertical-align:middle}
+.chip.good{background:rgba(62,207,142,.15);color:var(--goodT)}.chip.bad{background:rgba(242,85,90,.16);color:var(--badT)}
+.chip.warn{background:rgba(245,165,36,.16);color:var(--warnT)}.chip.info{background:rgba(79,182,232,.15);color:var(--infoT)}
 .recs{display:flex;flex-direction:column;gap:10px}
 .rec{display:grid;grid-template-columns:10px 1fr;gap:12px;padding:12px 14px;background:var(--panel2);border-radius:10px;border:1px solid var(--line)}
 .rec .dot{width:10px;height:10px;border-radius:50%;margin-top:5px}
@@ -54,15 +79,15 @@ main{padding:26px 32px 60px;max-width:1380px;width:100%}
 .rec b{display:block;margin-bottom:3px}
 .rec .acts{margin-top:9px;display:flex;gap:8px;flex-wrap:wrap}
 .bar{height:8px;background:var(--panel2);border-radius:6px;overflow:hidden}
-.bar>i{display:block;height:100%;border-radius:6px;background:var(--accent)}
+.bar>i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#3f6bff,#46c8ff)}
 .vol{margin-bottom:14px}.vol .top{display:flex;justify-content:space-between;margin-bottom:6px}
 table{width:100%;border-collapse:collapse}
 th{text-align:left;font-weight:600;color:var(--muted);font-size:12px;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
 td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
-tr.click{cursor:pointer}tr.click:hover td{background:rgba(255,255,255,.02)}
-tr.sub td{background:#12162a;font-size:12px}
+tr.click{cursor:pointer}tr.click:hover td{background:var(--panel2)}
+tr.sub td{background:var(--panel2);font-size:12px}
 td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-.minibar{height:4px;background:var(--panel2);border-radius:3px;margin-top:5px;overflow:hidden}.minibar i{display:block;height:100%;background:var(--accent)}
+.minibar{height:4px;background:var(--panel2);border-radius:3px;margin-top:5px;overflow:hidden}.minibar i{display:block;height:100%;background:linear-gradient(90deg,#3f6bff,#46c8ff)}
 .info-grid{display:grid;grid-template-columns:auto 1fr;gap:7px 16px;font-size:13px}.info-grid div:nth-child(odd){color:var(--muted)}
 .banner{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:10px;margin-bottom:16px;border:1px solid}
 .banner.bad{background:rgba(242,85,90,.08);border-color:rgba(242,85,90,.35)}.banner.warn{background:rgba(245,165,36,.07);border-color:rgba(245,165,36,.35)}
@@ -73,7 +98,7 @@ input[type=text]:focus{outline:none;border-color:var(--accent)}
 .toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
 .switch{position:relative;display:inline-block;width:38px;height:21px;flex:none}
 .switch input{opacity:0;width:0;height:0}
-.switch span{position:absolute;inset:0;background:#353c5e;border-radius:20px;cursor:pointer;transition:.15s}
+.switch span{position:absolute;inset:0;background:rgba(125,140,190,.45);border-radius:20px;cursor:pointer;transition:.15s}
 .switch span:before{content:"";position:absolute;width:15px;height:15px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.15s}
 .switch input:checked+span{background:var(--good)}.switch input:checked+span:before{transform:translateX(17px)}
 .tgroup{margin-bottom:22px}.tgroup>h2{font-size:15px;margin:0 0 10px;color:var(--muted);font-weight:600}
@@ -98,12 +123,12 @@ input[type=text]:focus{outline:none;border-color:var(--accent)}
 .path{word-break:break-all}
 #modal{position:fixed;inset:0;background:rgba(5,7,15,.65);display:grid;place-items:center;z-index:50}
 #modal[hidden]{display:none}
-.mbox{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px;width:min(560px,92vw);max-height:85vh;overflow:auto}
+.mbox{background:var(--solid);border:1px solid var(--line);border-radius:14px;padding:22px;width:min(560px,92vw);max-height:85vh;overflow:auto}
 .mbox h3{margin:0 0 12px;font-size:17px}
 .mbody{color:var(--muted);line-height:1.5}.mbody ul{padding-left:18px;margin:8px 0}
 .mact{display:flex;justify-content:flex-end;gap:10px;margin-top:18px}
 #toasts{position:fixed;right:20px;bottom:20px;display:flex;flex-direction:column;gap:8px;z-index:60}
-.toast{background:var(--panel2);border:1px solid var(--line);border-left:4px solid var(--info);padding:11px 15px;border-radius:8px;max-width:420px;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+.toast{background:var(--solid);border:1px solid var(--line);border-left:4px solid var(--info);padding:11px 15px;border-radius:8px;max-width:420px;box-shadow:0 8px 24px rgba(0,0,0,.4)}
 .toast.good{border-left-color:var(--good)}.toast.bad{border-left-color:var(--bad)}.toast.warn{border-left-color:var(--warn)}
 .tune{display:flex;flex-direction:column;gap:10px}
 .tune .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:10px}
@@ -112,11 +137,35 @@ input[type=text]:focus{outline:none;border-color:var(--accent)}
 .tune h4{margin:0;font-size:15px;display:flex;gap:8px;align-items:center}
 label.chk{display:inline-flex;gap:7px;align-items:center;color:var(--muted);cursor:pointer}
 .empty{padding:30px;text-align:center;color:var(--dim)}
+.dash{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px}
+.dash>.card{position:relative;overflow:hidden}
+.c7{grid-column:span 7}.c5{grid-column:span 5}
+.card h2{margin:0 0 14px;font-size:15px;font-weight:600;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.card h2 .muted{font-weight:400;font-size:12px}
+.hero{min-height:226px;padding-bottom:0!important;display:flex;flex-direction:column}
+.hero .hi{color:var(--muted);font-size:15px}.hero h1{margin:4px 0 6px;font-size:28px;font-weight:650}
+.pill{padding:6px 13px;border-radius:12px;background:var(--panel2);border:1px solid var(--line);font-variant-numeric:tabular-nums}
+.hero .chart{margin:auto -20px 0;padding-top:10px}.hero .chart svg{display:block}
+.split{display:flex;align-items:center;justify-content:space-between;gap:18px}
+.big{font-size:42px;font-weight:650;line-height:1.1;font-variant-numeric:tabular-nums}.big small{font-size:22px;font-weight:500}
+.stats{display:flex;gap:30px;margin-top:20px;flex-wrap:wrap}.stats b{display:block;font-size:19px;margin-top:3px;font-variant-numeric:tabular-nums}
+.ringwrap{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px}
+.stat{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;margin-bottom:14px}.stat .bar{grid-column:1/-1;height:5px}
+.cols{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:10px}
+.col{display:flex;flex-direction:column;align-items:center;gap:8px;min-width:0;font-size:12px;color:var(--muted)}
+.col .tr{height:120px;width:12px;border-radius:8px;background:var(--panel2);display:flex;align-items:flex-end}
+.col .tr i{display:block;width:100%;border-radius:8px;background:linear-gradient(180deg,#46c8ff,#3a55f5);box-shadow:0 0 12px rgba(70,140,255,.45)}
+.col b{color:var(--text);font-weight:600;white-space:nowrap}.col span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.short{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.sc{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:8px;font-size:12px;text-align:center;padding:14px 4px;border-radius:14px;background:var(--panel2);border:1px solid var(--line)}
+.sc:hover{border-color:rgba(77,155,255,.5);background:rgba(77,155,255,.16)}.sc .ic{width:22px;height:22px;color:var(--accent)}
+@media(max-width:1100px){.c7,.c5{grid-column:1/-1}}
 </style>
 </head>
 <body>
+<script>try { if (localStorage.getItem('ld-theme') === 'light') document.documentElement.dataset.theme = 'light'; } catch {}</script>
 <aside>
-  <div class="logo"><i>+</i>Laptop Doctor</div>
+  <div class="logo"><i>+</i><span>Laptop Doctor</span></div>
   <nav id="nav"></nav>
   <div class="side-foot" id="sidefoot"></div>
 </aside>
@@ -241,18 +290,42 @@ function computeRecs() {
 const recBtn = ([label, a, arg]) => `<button class="btn sm ${a === 'nav' ? '' : 'primary'}" data-act="${a}" data-arg="${esc(arg || '')}">${esc(label)}</button>`;
 
 // ------------------------------------------------------------------ pages
-function ring(score) {
-  const r = 34, c = 2 * Math.PI * r, col = score >= 80 ? 'var(--good)' : score >= 60 ? 'var(--warn)' : 'var(--bad)';
-  return `<svg width="86" height="86" viewBox="0 0 86 86"><circle cx="43" cy="43" r="${r}" fill="none" stroke="var(--panel2)" stroke-width="9"/>
-  <circle cx="43" cy="43" r="${r}" fill="none" stroke="${col}" stroke-width="9" stroke-linecap="round" stroke-dasharray="${c * score / 100} ${c}" transform="rotate(-90 43 43)"/>
-  <text x="43" y="49" text-anchor="middle" font-size="22" font-weight="700" fill="var(--text)">${score}</text></svg>`;
+const ICONS = {
+  dash: '<path d="M3 11.5 12 4l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+  procs: '<rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/>',
+  startup: '<path d="M12 3v9"/><path d="M6.6 6.6a8 8 0 1 0 10.8 0"/>',
+  apps: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+  updates: '<path d="M12 3v12M7 10l5 5 5-5M4 20h16"/>',
+  clean: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/>',
+  explore: '<path d="M3 6a1 1 0 0 1 1-1h5l2 3h9a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/>',
+  tune: '<path d="M4 18a9 9 0 1 1 16 0"/><path d="m12 14 4-5"/>',
+  theme: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6 19 19M5 19l1.4-1.4M17.6 6.4 19 5"/>',
+  admin: '<path d="M12 3 5 6v5c0 5 3 8 7 10 4-2 7-5 7-10V6z"/>',
+  idea: '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9V15h7v-1.1A6 6 0 0 0 12 3z"/>',
+  bug: '<circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.1"/>',
+};
+const icon = k => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICONS[k] || ''}</svg>`;
+// Gradient progress ring. kind: cool (cyan → violet) or warm (cream → orange)
+function ring(value, center, sub, kind = 'cool', size = 132) {
+  const r = 56, c = 2 * Math.PI * r, id = 'rg-' + kind, v = Math.max(0, Math.min(100, value));
+  const stops = kind === 'warm' ? ['#ffd9b0', '#ff8a3d'] : ['#46d0ff', '#4d6bff', '#b05cff'];
+  return `<svg width="${size}" height="${size}" viewBox="0 0 132 132" style="flex:none;overflow:visible" role="img" aria-label="${esc(center)} ${esc(sub)}">
+  <defs><linearGradient id="${id}" x1="1" y1="0" x2="0" y2="1">${stops.map((x, i) => `<stop offset="${i / (stops.length - 1)}" stop-color="${x}"/>`).join('')}</linearGradient></defs>
+  <circle cx="66" cy="66" r="${r}" fill="none" stroke="var(--panel2)" stroke-width="8"/>
+  <circle cx="66" cy="66" r="${r}" fill="none" stroke="url(#${id})" stroke-width="8" stroke-linecap="round" stroke-dasharray="${c * v / 100} ${c}" transform="rotate(-90 66 66)" style="filter:drop-shadow(0 0 5px ${kind === 'warm' ? 'rgba(255,138,61,.5)' : 'rgba(77,120,255,.55)'})"/>
+  <text x="66" y="70" text-anchor="middle" font-size="24" font-weight="650" fill="var(--text)">${esc(center)}</text><text x="66" y="88" text-anchor="middle" font-size="11" fill="var(--muted)">${esc(sub)}</text></svg>`;
 }
-function spark(vals, col) {
-  if (!vals.length) return '<svg height="34"></svg>';
-  const w = 220, h = 34, n = Math.max(vals.length - 1, 1);
-  const pts = vals.map((v, i) => `${(i / n * w).toFixed(1)},${(h - 2 - v / 100 * (h - 4)).toFixed(1)}`).join(' ');
-  return `<svg width="100%" height="${h}" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none"><polyline points="0,${h} ${pts} ${w},${h}" fill="${col}" fill-opacity=".12" stroke="none"/><polyline points="${pts}" fill="none" stroke="${col}" stroke-width="1.8" vector-effect="non-scaling-stroke"/></svg>`;
+// Smooth live chart, 0–100 %
+function wave(vals) {
+  const w = 600, h = 90; if (vals.length < 2) return `<svg width="100%" height="${h}"></svg>`;
+  const P = vals.map((v, i) => [i / (vals.length - 1) * w, h - 6 - v / 100 * (h - 16)]);
+  let d = `M${P[0][0]},${P[0][1].toFixed(1)}`;
+  for (let i = 1; i < P.length; i++) { const m = (P[i - 1][0] + P[i][0]) / 2; d += ` C${m.toFixed(1)},${P[i - 1][1].toFixed(1)} ${m.toFixed(1)},${P[i][1].toFixed(1)} ${P[i][0].toFixed(1)},${P[i][1].toFixed(1)}`; }
+  return `<svg width="100%" height="${h}" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="wf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3f7bff" stop-opacity=".45"/><stop offset="1" stop-color="#3f7bff" stop-opacity="0"/></linearGradient><linearGradient id="ws" x1="0" x2="1"><stop offset="0" stop-color="#3f6bff"/><stop offset=".7" stop-color="#46c8ff"/><stop offset="1" stop-color="#b98cff"/></linearGradient></defs>
+  <path d="${d} L${w},${h} L0,${h}Z" fill="url(#wf)"/><path d="${d}" fill="none" stroke="url(#ws)" stroke-width="2.2" vector-effect="non-scaling-stroke" style="filter:drop-shadow(0 0 4px rgba(77,150,255,.7))"/></svg>`;
 }
+const clock = () => new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+const greet = () => { const h = new Date().getHours(); return h < 5 ? 'Good night' : h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening'; };
 function pageDash() {
   const o = S.ov; if (!o) return loading('Reading your system…');
   let score = 100, recs = [];
@@ -260,21 +333,28 @@ function pageDash() {
   const label = score >= 80 ? 'In good shape' : score >= 60 ? 'Could be better' : 'Needs attention';
   const issues = recs.filter(r => r.sev === 'bad' || r.sev === 'warn').length;
   const bat = o.battery && o.battery.full && o.battery.design ? `${Math.round(100 * o.battery.full / o.battery.design)}% of original (${o.battery.charge}% charged)` : (o.battery ? `${o.battery.charge}% charged` : 'No battery');
-  return `<div class="ph"><h1>Dashboard</h1><div class="sub">${esc(o.model)} · ${esc(o.os)}</div><button class="btn" data-act="refreshAll">↻ Rescan everything</button></div>
-  <div class="grid g4">
-    <div class="card score">${ring(score)}<div><div class="big">${label}</div><div class="muted">${issues ? `${issues} thing${issues > 1 ? 's' : ''} to fix` : 'Nothing urgent'}</div><div class="dim small" style="margin-top:4px">${S.defs && S.measuring.size ? 'still measuring storage…' : ''}</div></div></div>
-    <div class="card"><div class="kpi-h">CPU now</div><div class="kpi" id="cpuK">—</div><div id="cpuS"></div></div>
-    <div class="card"><div class="kpi-h">Memory in use</div><div class="kpi" id="memK">—</div><div id="memS"></div></div>
-    <div class="card"><div class="kpi-h">Since last restart</div><div class="kpi" id="upK">${dur(o.uptimeSec)}</div><div class="muted small">${o.uptimeSec > 3 * 86400 ? 'A restart is overdue' : 'Fine'}</div></div>
-  </div>
-  <div class="grid g2">
-    <div class="card"><h3>What to improve</h3><div class="recs">${recs.map(r => `<div class="rec"><span class="dot ${r.sev}"></span><div><b>${esc(r.title)}</b><span class="muted">${esc(r.detail)}</span>${r.actions.length ? `<div class="acts">${r.actions.map(recBtn).join('')}</div>` : ''}</div></div>`).join('')}</div></div>
-    <div>
-      <div class="card" style="margin-bottom:16px"><h3>Drives</h3>${o.volumes.map(v => { const p = pct(v.size - v.free, v.size); return `<div class="vol"><div class="top"><b>${esc(v.letter)}: ${esc(v.label || '')}</b><span class="muted">${fmt(v.free)} free of ${fmt(v.size)}</span></div><div class="bar"><i style="width:${p}%;background:${color(p)}"></i></div></div>`; }).join('')}
-        ${o.disks.map(d => `<div class="small muted">${esc(d.name)} · ${esc(d.media)} · ${fmt(d.size)} · <span class="chip ${d.health === 'Healthy' ? 'good' : 'bad'}">${esc(d.health)}</span></div>`).join('')}
-        <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">${o.volumes.map(v => `<button class="btn sm" data-act="scanPath" data-arg="${esc(v.letter)}:\\">Explore ${esc(v.letter)}:</button>`).join('')}</div>
-      </div>
-      <div class="card"><h3>This laptop</h3><div class="info-grid">
+  const batPct = o.battery && o.battery.charge != null ? o.battery.charge : null;
+  const top = S.procs ? S.procs.groups.filter(g => g.name !== 'Memory Compression').slice(0, 7) : [];
+  const statRow = (name, val, p, bar) => `<div class="stat"><span>${name}</span><span class="muted">${val}</span><div class="bar"><i style="width:${p}%${bar ? `;background:${bar}` : ''}"></i></div></div>`;
+  const warnBar = p => p >= 80 ? color(p) : '';
+  const shortcuts = [['clean', 'Free up space'], ['procs', 'Free memory'], ['updates', 'Update apps'], ['startup', 'Faster startup'], ['explore', 'Find big files'], ['tune', 'Speed tune-up']];
+  return `<div class="dash">
+    <section class="card hero c7"><div class="split" style="align-items:flex-start"><div><div class="hi">${greet()}</div><h1>${esc(o.model)}</h1><div class="muted">${issues ? `${issues} thing${issues > 1 ? 's' : ''} to improve today.` : 'Everything looks good.'}</div></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end"><button class="btn" data-act="refreshAll">↻ Rescan</button><span class="pill" id="clk">${clock()}</span></div></div>
+      <div class="muted small" style="margin-top:14px">CPU now <b id="cpuK" style="color:var(--text);font-size:15px">—</b></div><div class="chart" id="cpuS"></div></section>
+    <section class="card c5"><h2>Laptop health</h2><div class="split" style="justify-content:flex-start">${ring(score, String(score), 'out of 100')}<div><div style="font-size:20px;font-weight:650">${label}</div><div class="muted" style="margin-top:4px">${issues ? 'See “What to improve” below' : 'Nothing urgent'}</div><div class="dim small" style="margin-top:6px">${S.defs && S.measuring.size ? 'still measuring storage…' : ''}</div></div></div></section>
+    <section class="card c7"><h2>Memory <span class="muted">Live</span></h2><div class="split"><div><div class="big" id="memK">—</div><div id="memL" class="muted" style="margin-top:4px"></div>
+      <div class="stats"><div class="muted small">In use<b id="memU" style="color:var(--text)">—</b></div><div class="muted small">Free<b id="memF" style="color:var(--text)">—</b></div><div class="muted small">Installed<b style="color:var(--text)">${fmt(o.ramTotal)}</b></div></div></div><div id="memS"></div></div></section>
+    <section class="card c5"><h2>Since last restart</h2><div class="ringwrap"><div id="upS">${ring(o.uptimeSec / 86400 / 3 * 100, dur(o.uptimeSec), 'running', 'warm')}</div><div class="muted small">${o.uptimeSec > 3 * 86400 ? 'A restart is overdue: it clears stuck programs' : 'Fine. Restart every 3 days or so'}</div></div></section>
+    <section class="card c7"><h2>What to improve</h2><div class="recs">${recs.map(r => `<div class="rec"><span class="dot ${r.sev}"></span><div><b>${esc(r.title)}</b><span class="muted">${esc(r.detail)}</span>${r.actions.length ? `<div class="acts">${r.actions.map(recBtn).join('')}</div>` : ''}</div></div>`).join('')}</div></section>
+    <div class="c5" style="display:flex;flex-direction:column;gap:16px">
+      <section class="card"><h2>System status</h2>${o.volumes.map(v => { const p = pct(v.size - v.free, v.size); return statRow(`<b>${esc(v.letter)}:</b> ${esc(v.label || 'Drive')}`, `${fmt(v.free)} free of ${fmt(v.size)}`, p, warnBar(p)); }).join('')}
+        ${batPct != null ? statRow('Battery charge', batPct + '%', batPct) : ''}
+        ${o.disks.map(d => `<div class="small muted" style="margin-top:6px">${esc(d.name)} · ${esc(d.media)} · ${fmt(d.size)} · <span class="chip ${d.health === 'Healthy' ? 'good' : 'bad'}">${esc(d.health)}</span></div>`).join('')}
+        <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap">${o.volumes.map(v => `<button class="btn sm" data-act="scanPath" data-arg="${esc(v.letter)}:\\">Explore ${esc(v.letter)}:</button>`).join('')}</div></section>
+      <section class="card"><h2>Shortcuts</h2><div class="short">${shortcuts.map(([k, l]) => `<button class="sc" data-act="nav" data-arg="${k}">${icon(k)}${l}</button>`).join('')}</div></section>
+      <section class="card"><h2>Using the most memory <button class="btn sm ghost" data-act="nav" data-arg="procs">View all</button></h2>${top.length ? `<div class="cols">${top.map(g => `<div class="col" title="${esc(g.name)}: ${fmt(g.ws)}"><b>${fmt(g.ws)}</b><div class="tr"><i style="height:${Math.max(4, 100 * g.ws / top[0].ws)}%"></i></div><span>${esc(g.name)}</span></div>`).join('')}</div>` : loading('Listing programs…')}</section>
+      <div class="card"><h2>This laptop</h2><div class="info-grid">
         <div>Model</div><div>${esc(o.model)}</div>
         <div>Processor</div><div>${esc(o.cpu)} (${o.cores} cores / ${o.threads} threads)</div>
         <div>Memory</div><div>${fmt(o.ramTotal)} — ${o.memModules.map(m => `${fmt(m.cap)} @ ${m.speed} MHz`).join(' + ') || '?'}</div>
@@ -291,9 +371,14 @@ function updateLive() {
   if (!S.live || S.page !== 'dash') return;
   const h = S.live.history, last = h[h.length - 1];
   const used = S.live.memTotal - S.live.memFree;
-  if ($('#cpuK') && last) { $('#cpuK').textContent = last.cpu + '%'; $('#cpuS').innerHTML = spark(h.map(x => x.cpu), 'var(--accent)'); }
-  if ($('#memK')) { const p = pct(used, S.live.memTotal); $('#memK').innerHTML = `${fmt(used)} <small>/ ${fmt(S.live.memTotal)} · ${p}%</small>`; $('#memS').innerHTML = spark(h.map(x => x.mem), p >= 85 ? 'var(--bad)' : p >= 70 ? 'var(--warn)' : 'var(--good)'); }
-  if ($('#upK')) $('#upK').textContent = dur(S.live.uptimeSec);
+  if ($('#clk')) $('#clk').textContent = clock();
+  if ($('#cpuK') && last) { $('#cpuK').textContent = last.cpu + '%'; $('#cpuS').innerHTML = wave(h.map(x => x.cpu)); }
+  if ($('#memK')) {
+    const p = pct(used, S.live.memTotal);
+    $('#memK').innerHTML = `${p}<small>%</small>`; $('#memU').textContent = fmt(used); $('#memF').textContent = fmt(S.live.memFree);
+    $('#memL').textContent = p >= 85 ? 'Almost full' : p >= 70 ? 'Getting full' : 'Plenty of room';
+    $('#memS').innerHTML = ring(p, p + '%', 'in use');
+  }
 }
 
 const FLAG = { leftover: ['bad', 'Leftover'], heavy: ['warn', 'Heavy'], dev: ['info', 'Dev tool'], helper: ['', 'Background helper'], system: ['', 'Windows'], app: ['', 'App'], busy: ['good', 'Working'] };
@@ -585,8 +670,14 @@ function badgeInner(k) {
 }
 const REPO_URL = 'https://github.com/abdulwaheed18/laptop-doctor';
 function renderNav() {
-  $('#nav').innerHTML = Object.entries(PAGES).map(([k, [l]]) => `<button class="nav ${S.page === k ? 'on' : ''}" data-act="nav" data-arg="${k}"><span>${l}</span>${badge(k)}</button>`).join('');
-  $('#sidefoot').innerHTML = (S.stale ? '<div class="banner warn" style="margin:0;padding:10px;display:block"><b>Update installed</b><div class="small muted">Close the black Laptop Doctor window and start it again to use the new version.</div></div>' : '') + (S.ov ? (S.ov.admin ? '<span class="chip good">Administrator mode</span>' : `<span>Some fixes need admin rights.</span><button class="btn sm" data-act="elevate">Restart as admin</button>`) + '<span>Runs only on this PC (127.0.0.1).</span>' : '') + `<button class="btn sm ghost" data-act="openUrl" data-arg="${REPO_URL}/issues/new?template=suggestion.yml">💡 Suggest a feature ↗</button><button class="btn sm ghost" data-act="openUrl" data-arg="${REPO_URL}/issues/new?template=bug.yml">Report a problem ↗</button>`;
+  $('#nav').innerHTML = Object.entries(PAGES).map(([k, [l]]) => `<button class="nav ${S.page === k ? 'on' : ''}" data-act="nav" data-arg="${k}" title="${esc(l)}" aria-label="${esc(l)}">${icon(k)}<span class="nl">${l}</span>${badge(k)}</button>`).join('');
+  const light = document.documentElement.dataset.theme === 'light';
+  const fb = (ic, label, a, arg = '', cls = 'ghost') => `<button class="btn sm ${cls}" data-act="${a}" data-arg="${arg}" title="${label}" aria-label="${label}">${icon(ic)}<span class="ft">${label}</span></button>`;
+  $('#sidefoot').innerHTML = (S.stale ? '<div class="banner warn stale" title="Update installed: close the black Laptop Doctor window and start it again"><b class="si">↻</b><b class="ft">Update installed</b><div class="small muted ft">Close the black Laptop Doctor window and start it again to use the new version.</div></div>' : '')
+    + (S.ov ? (S.ov.admin ? '<span class="chip good ft">Administrator mode</span>' : '<span class="ft">Some fixes need admin rights.</span>' + fb('admin', 'Restart as admin', 'elevate', '', '')) : '')
+    + fb('theme', light ? 'Dark theme' : 'Light theme', 'theme')
+    + fb('idea', 'Suggest a feature', 'openUrl', REPO_URL + '/issues/new?template=suggestion.yml') + fb('bug', 'Report a problem', 'openUrl', REPO_URL + '/issues/new?template=bug.yml')
+    + '<span class="ft">Runs only on this PC (127.0.0.1).</span>';
 }
 async function checkStale() {
   const j = await fetch('/ping').then(r => r.json()).catch(() => null);
@@ -760,6 +851,7 @@ const ACT = {
   }),
 };
 Object.assign(ACT, {
+  theme: () => { const r = document.documentElement, light = r.dataset.theme !== 'light'; if (light) r.dataset.theme = 'light'; else delete r.dataset.theme; try { localStorage.setItem('ld-theme', light ? 'light' : 'dark'); } catch {} renderNav(); },
   loadUpdates: (f, el) => busy(el, () => loadUpdates(f === '1')),
   openUrl: (url, el) => busy(el, () => act({ op: 'openUrl', url })),
   wgShow: async id => {
